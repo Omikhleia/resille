@@ -2,3 +2,4 @@
 .github
 build/.fonts/
 build/.sources/
+fusile/svgconverter/target/

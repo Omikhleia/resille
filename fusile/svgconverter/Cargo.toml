@@ -1,0 +1,15 @@
+[package]
+name = "svgconverter"
+version = "0.1.0"
+edition = "2021"
+description = "SVG converter for Lua"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+mlua = { version = "0.10", features = ["luajit", "module"] }
+krilla = "0.4"
+krilla-svg = "0.1"
+resvg = "0.45"
+usvg = "0.45"
