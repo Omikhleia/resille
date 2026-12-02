@@ -113,7 +113,7 @@ DOCSFONTFILES += Garamontio-Bold.ttf Garamontio-BoldItalic.ttf
 DOCSFONTFILES += Garamontio-ExtraBold.ttf Garamontio-ExtraBoldItalic.ttf
 
 .sources/Garamontio-%.zip: | .sources
-	curl -fsSL https://codeberg.org/m-casanova/Garamontio/releases/download/v1.332/garamontio_ttf.zip -o $@
+	curl -fsSL https://codeberg.org/m-casanova/Garamontio/releases/download/v1.337/garamontio_ttf.zip -o $@
 .fonts/Garamontio%: .sources/Garamontio-%.zip | .fonts
 	bsdtar -x -f $< -C $(dir $@) $(notdir $@)
 	touch $@
@@ -139,8 +139,8 @@ DOCSFONTFILES += Amiri-Regular.ttf Amiri-Italic.ttf Amiri-Bold.ttf Amiri-BoldIta
 	touch $@
 
 # -- Luciole (accessible text fonts and math font)
-DOCSFONTFILES += Luciole-Regular.ttf Luciole-Italic.ttf
-DOCSFONTFILES += Luciole-Bold.ttf Luciole-BoldItalic.ttf
+DOCSFONTFILES += Luciole-Regular.ttf Luciole-Regular-Italic.ttf
+DOCSFONTFILES += Luciole-Bold.ttf Luciole-Bold-Italic.ttf
 DOCSFONTFILES += Luciole-Math.otf
 
 .sources/Luciole.zip: | .sources
