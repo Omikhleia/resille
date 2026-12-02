@@ -11,6 +11,7 @@ AC_PREREQ([2.69])
 AC_CONFIG_SRCDIR([dvipdfm-x/pdfdoc.c])
 AC_CONFIG_AUX_DIR([build-aux])
 AC_CONFIG_MACRO_DIR([build-aux])
+AC_USE_SYSTEM_EXTENSIONS
 LT_INIT()
 
 KPSE_COMMON([libtexpdf])
@@ -27,7 +28,7 @@ AC_CHECK_HEADERS([unistd.h stdint.h inttypes.h sys/types.h sys/wait.h stdbool.h]
 
 dnl Checks for library functions.
 AC_FUNC_MEMCMP
-AC_CHECK_FUNCS([open close getenv basename])
+AC_CHECK_FUNCS([open close getenv basename fmemopen])
 
 dnl Checks for typedefs, structures, and compiler characteristics.
 AC_STRUCT_TM

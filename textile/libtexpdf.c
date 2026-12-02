@@ -283,6 +283,16 @@ int texpdf_ximage_load_image(const char *ident, const char *filename, load_optio
   return pdf_ximage_load_image(ident, filename, options);
 }
 
+int texpdf_ximage_load_pdf_from_memory(const char *ident, const void *data, size_t length, load_options options)
+{
+  return pdf_ximage_load_pdf_from_memory(ident, data, length, options);
+}
+
+int texpdf_ximage_load_png_from_memory(const void *data, size_t length, load_options options)
+{
+  return pdf_ximage_load_png_from_memory(data, length, options);
+}
+
 void texpdf_ximage_init_image_info(ximage_info *info)
 {
   pdf_ximage_init_image_info(info);
