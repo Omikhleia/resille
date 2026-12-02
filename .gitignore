@@ -1,6 +1,11 @@
 # Local font downloads from the Makefiles
 build/.fonts/
 build/.sources/
+guides/
+temp/
+
+# Cargo build output
+fusile/svgconverter/target/
 
 # Generated document output
 docs/*.pdf
