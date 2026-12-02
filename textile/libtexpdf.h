@@ -248,6 +248,8 @@ void texpdf_transform_info_clear(transform_info *info);
 void texpdf_dev_set_string(spt_t xpos, spt_t ypos, const void *input, int input_length, spt_t text_width, int font_id);
 void texpdf_dev_set_glyphs(spt_t xpos, spt_t ypos, const uint16_t *glyph_ids, int glyph_count, spt_t text_width, int font_id);
 int texpdf_ximage_load_image(const char *ident, const char *filename, load_options options);
+int texpdf_ximage_load_pdf_from_memory(const char *ident, const void *data, size_t length, load_options options);
+int texpdf_ximage_load_png_from_memory(const void *data, size_t length, load_options options);
 void texpdf_doc_add_page_content(const char *buffer, unsigned length);
 void texpdf_doc_add_page_resource(const char *category, const char *resource_name, pdf_obj *resource);
 pdf_obj * texpdf_doc_current_page_resources(void);

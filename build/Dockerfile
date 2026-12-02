@@ -216,6 +216,10 @@ RUN sed -i 's/SILE %s (%s)/RESILLE (SILE %s+) (%s)/' \
 COPY ./resile ./resile
 RUN luarocks make resile/resile-dev-1.rockspec && luarocks list
 
+# Additional SILE packages from this repository tree.
+COPY ./fusile ./fusile
+RUN luarocks make fusile/fusile-dev-1.rockspec && luarocks list
+
 # ---------- RUNTIME IMAGE ----------
 FROM sile AS runtime
 

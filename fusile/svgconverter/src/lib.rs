@@ -23,9 +23,12 @@
 //    Width and height are in points. Either may be nil to preserve aspect ratio;
 //    if both are nil, the intrinsic size is used. DPI is required.
 //
-// SVG density is optional and defaults to 72. The optional base directory
-// resolves relative image references; otherwise the working directory is used.
-// PNG output is limited to 35 million pixels. System fonts are loaded on first use.
+// SVG density is optional and defaults to 96: CSS defines 1 px as 1/96 inch, which
+// is 0.75 pt. Physical units such as mm should retain their physical size.
+// The optional base directory resolves relative image references (internal links) within the SVG;
+// otherwise the working directory is used.
+// PNG output is limited to 35 million pixels.
+// System fonts are loaded on first use.
 //
 // License: GPL-3.0-only
 // (c) 2026 Didier Willis / Omikhleia
@@ -42,7 +45,7 @@ use resvg::tiny_skia::{IntSize, Pixmap, Transform};
 use usvg::fontdb;
 
 const POINTS_PER_INCH: f64 = 72.0;
-const DEFAULT_DENSITY: f64 = 72.0;
+const DEFAULT_DENSITY: f64 = 96.0; // 96 DPI is the default density for SVGs
 const MAX_RASTER_PIXELS: u64 = 35_000_000;
 static FONT_DB: OnceLock<Arc<fontdb::Database>> = OnceLock::new();
 
