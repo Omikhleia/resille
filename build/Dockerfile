@@ -167,13 +167,15 @@ RUN sile -q -e 'print(SILE.lua_version); os.exit()' > /tmp/LVER \
 # Some will need compilation, and development headers...
 # The compiler (needed by some low-level rocks) and development headers
 # stay in this stage only.
+# Minor problem: --dev also enables development versions of dependencies.
+# Use SILE's dev rockspec directly to prefer stable dependency versions.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         zlib1g-dev \
         libexpat1-dev \
         libssl-dev \
  && apt-get clean && rm -rf /var/lib/apt/lists/* \
- && luarocks install --only-deps --dev sile \
+ && luarocks install --only-deps https://luarocks.org/sile-dev-1.rockspec \
  && luarocks list
 
 # Resilient packages and classes for SILE
