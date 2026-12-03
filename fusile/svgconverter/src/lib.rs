@@ -19,9 +19,11 @@
 // Features:
 //  - size(svg, density, base_dir): intrinsic width and height in points.
 //  - to_pdf(svg, density, base_dir): PDF data as a binary Lua string.
-//  - to_png(svg, width, height, dpi, density, base_dir): PNG data as a binary Lua string.
+//  - to_png(svg, width, height, dpi, density, base_dir, grayscale, flatten):
+//    PNG data as a binary Lua string.
 //    Width and height are in points. Either may be nil to preserve aspect ratio;
 //    if both are nil, the intrinsic size is used. DPI is required.
+//    Grayscale and flatten are optional and default to false.
 //
 // SVG density is optional and defaults to 72. The optional base directory
 // resolves relative image references; otherwise the working directory is used.
@@ -38,7 +40,9 @@ use krilla::page::PageSettings;
 use krilla::Document;
 use krilla_svg::{SurfaceExt, SvgSettings};
 use mlua::prelude::*;
-use resvg::tiny_skia::{IntSize, Pixmap, Transform};
+use resvg::tiny_skia::{
+    BlendMode, Color, ColorU8, IntSize, Mask, MaskType, Paint, Pixmap, PixmapMut, Rect, Transform,
+};
 use usvg::fontdb;
 
 const POINTS_PER_INCH: f64 = 72.0;
@@ -128,13 +132,15 @@ fn svg_to_pdf(
 
 fn svg_to_png(
     lua: &Lua,
-    (svg_data, width, height, dpi, density, base_dir): (
+    (svg_data, width, height, dpi, density, base_dir, grayscale, flatten): (
         mlua::String,
         Option<f64>,
         Option<f64>,
         f64,
         Option<f64>,
         Option<String>,
+        Option<bool>,
+        Option<bool>,
     ),
 ) -> LuaResult<mlua::String> {
     let dpi = positive_number(dpi, "Raster DPI")?;
@@ -178,11 +184,78 @@ fn svg_to_png(
     data.resize(data_len, 0);
     let mut pixmap = Pixmap::from_vec(data, size)
         .ok_or_else(|| LuaError::RuntimeError("Invalid raster dimensions".into()))?;
+    let grayscale = grayscale.unwrap_or(false);
+    let flatten = flatten.unwrap_or(false);
     let transform = Transform::from_scale(scale_x, scale_y);
     resvg::render(&tree, transform, &mut pixmap.as_mut());
-    let png = pixmap
-        .encode_png()
-        .map_err(|error| LuaError::RuntimeError(format!("PNG encoding error: {error}")))?;
+    if flatten {
+        let mut paint = Paint::default();
+        paint.set_color(Color::WHITE);
+        paint.blend_mode = BlendMode::DestinationOver;
+        paint.anti_alias = false;
+        // Paint bounded strips to avoid rasterizer limits on very wide images.
+        for pixels in pixmap.data_mut().chunks_mut(8191 * 4) {
+            let width = (pixels.len() / 4) as u32;
+            let mut strip = PixmapMut::from_bytes(pixels, width, 1)
+                .ok_or_else(|| LuaError::RuntimeError("Invalid raster dimensions".into()))?;
+            let rect = Rect::from_xywh(0.0, 0.0, width as f32, 1.0)
+                .ok_or_else(|| LuaError::RuntimeError("Invalid raster dimensions".into()))?;
+            strip.fill_rect(rect, &paint, Transform::identity(), None);
+        }
+    }
+    let png = if grayscale && flatten {
+        Mask::from_pixmap(pixmap.as_ref(), MaskType::Luminance)
+            .encode_png()
+            .map_err(|error| LuaError::RuntimeError(format!("PNG encoding error: {error}")))?
+    } else if grayscale || flatten {
+        let channels = if grayscale { 2 } else { 3 };
+        let mut pixels = Vec::new();
+        pixels
+            .try_reserve_exact(size.width() as usize * size.height() as usize * channels)
+            .map_err(|error| LuaError::RuntimeError(format!("Raster allocation failed: {error}")))?;
+        if grayscale {
+            pixels.resize(size.width() as usize * size.height() as usize * channels, 0);
+            for (pixel, output) in pixmap
+                .pixels_mut()
+                .iter_mut()
+                .zip(pixels.chunks_exact_mut(2))
+            {
+                let color = pixel.demultiply();
+                output[1] = color.alpha();
+                *pixel =
+                    ColorU8::from_rgba(color.red(), color.green(), color.blue(), 255).premultiply();
+            }
+            let mask = Mask::from_pixmap(pixmap.as_ref(), MaskType::Luminance);
+            for (output, gray) in pixels.chunks_exact_mut(2).zip(mask.data()) {
+                output[0] = *gray;
+            }
+        } else {
+            for pixel in pixmap.pixels() {
+                pixels.extend_from_slice(&[pixel.red(), pixel.green(), pixel.blue()]);
+            }
+        }
+        let mut output = Vec::new();
+        {
+            let mut encoder = png::Encoder::new(&mut output, size.width(), size.height());
+            encoder.set_color(if grayscale {
+                png::ColorType::GrayscaleAlpha
+            } else {
+                png::ColorType::Rgb
+            });
+            encoder.set_depth(png::BitDepth::Eight);
+            let mut writer = encoder
+                .write_header()
+                .map_err(|error| LuaError::RuntimeError(format!("PNG encoding error: {error}")))?;
+            writer
+                .write_image_data(&pixels)
+                .map_err(|error| LuaError::RuntimeError(format!("PNG encoding error: {error}")))?;
+        }
+        output
+    } else {
+        pixmap
+            .encode_png()
+            .map_err(|error| LuaError::RuntimeError(format!("PNG encoding error: {error}")))?
+    };
     lua.create_string(&png)
 }
 

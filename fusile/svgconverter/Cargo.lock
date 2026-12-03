@@ -790,6 +790,7 @@ dependencies = [
  "krilla",
  "krilla-svg",
  "mlua",
+ "png",
  "resvg",
  "usvg",
 ]

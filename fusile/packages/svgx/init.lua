@@ -7,6 +7,11 @@ package._name = "svgx"
 local function drawSVG (svgdata, options, baseDir)
    local density = SU.cast("number", options.density or 72)
    local resolution = options.resolution and SU.cast("number", options.resolution)
+   local grayscale = SU.boolean(options.grayscale, false)
+   local flatten = SU.boolean(options.flatten, false)
+   if not resolution and (grayscale or flatten) then
+      SU.error("SVG grayscale and flatten options require a resolution")
+   end
    local naturalWidth, naturalHeight = converter.size(svgdata, density, baseDir)
    local width = options.width and SU.cast("measurement", options.width):absolute():tonumber()
    local height = options.height and SU.cast("measurement", options.height):absolute():tonumber()
@@ -23,7 +28,7 @@ local function drawSVG (svgdata, options, baseDir)
    end
    local data
    if resolution then
-      data = converter.to_png(svgdata, width, height, resolution, density, baseDir)
+      data = converter.to_png(svgdata, width, height, resolution, density, baseDir, grayscale, flatten)
    else
       data = converter.to_pdf(svgdata, density, baseDir)
    end
@@ -84,6 +89,10 @@ display size; one preserves the aspect ratio, while both may stretch the image.
 The optional \autodoc:parameter{density} controls SVG interpretation and defaults
 to 72 pixels per inch. Images are converted to vector PDF in memory by default;
 \autodoc:parameter{resolution} instead rasterizes them to PNG at the given DPI.
+
+For raster output, \autodoc:parameter{grayscale} converts colors to gray and
+\autodoc:parameter{flatten} removes transparency against a white background.
+Both default to false and require \autodoc:parameter{resolution} when enabled.
 
 Relative images referenced by an SVG file are
 resolved relative to that file; raw SVG uses the working directory.

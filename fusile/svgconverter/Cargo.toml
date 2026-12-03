@@ -11,5 +11,6 @@ crate-type = ["cdylib"]
 mlua = { version = "0.10", features = ["luajit", "module"] }
 krilla = "0.4"
 krilla-svg = "0.1"
+png = "0.17"
 resvg = "0.45"
 usvg = "0.45"
