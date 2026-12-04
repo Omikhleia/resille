@@ -20,5 +20,6 @@ build = {
   modules = {
     ["sile.outputters.libtexpdf"] = "resile/outputters/libtexpdf.lua",
     ["sile.packages.folio"] = "resile/packages/folio/init.lua",
+    ["sile.packages.svg"] = "resile/packages/svg/init.lua",
   },
 }
