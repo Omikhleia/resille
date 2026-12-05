@@ -25,6 +25,7 @@
 //    When present, the options table may contain:
 //     - antialiasing: boolean (default: true): controls shape and text antialiasing.
 //       SVG rendering hints can override it.
+//     - flatten: boolean (default: false): render onto a white background.
 //
 // SVG density is optional and defaults to 96: CSS defines 1 px as 1/96 inch, which
 // is 0.75 pt. Physical units such as mm should retain their physical size.
@@ -44,7 +45,7 @@ use krilla::page::PageSettings;
 use krilla::Document;
 use krilla_svg::{SurfaceExt, SvgSettings};
 use mlua::prelude::*;
-use resvg::tiny_skia::{IntSize, Pixmap, Transform};
+use resvg::tiny_skia::{Color, IntSize, Pixmap, Transform};
 use usvg::fontdb;
 
 const POINTS_PER_INCH: f64 = 72.0;
@@ -69,6 +70,17 @@ fn positive_number(value: f64, name: &str) -> LuaResult<f64> {
         )));
     }
     Ok(value)
+}
+
+fn boolean_option(options: Option<&LuaTable>, name: &str, default: bool) -> LuaResult<bool> {
+    match options {
+        Some(options) => match options.get::<LuaValue>(name)? {
+            LuaValue::Nil => Ok(default),
+            LuaValue::Boolean(value) => Ok(value),
+            _ => Err(LuaError::RuntimeError(format!("{name} must be a boolean"))),
+        },
+        None => Ok(default),
+    }
 }
 
 fn parse_svg(
@@ -163,14 +175,8 @@ fn svg_to_png(
         .map(|value| positive_number(value, "Height"))
         .transpose()?;
 
-    let antialiasing = match options {
-        Some(options) => match options.get::<LuaValue>("antialiasing")? {
-            LuaValue::Nil => true,
-            LuaValue::Boolean(value) => value,
-            _ => return Err(LuaError::RuntimeError("antialiasing must be a boolean".into())),
-        },
-        None => true,
-    };
+    let antialiasing = boolean_option(options.as_ref(), "antialiasing", true)?;
+    let flatten = boolean_option(options.as_ref(), "flatten", false)?;
     let (tree, density) = parse_svg(&svg_data, density, base_dir, antialiasing)?;
     let (natural_width, natural_height) = size_in_points(&tree, density);
     let (width, height) = match (width, height) {
@@ -204,6 +210,9 @@ fn svg_to_png(
     data.resize(data_len, 0);
     let mut pixmap = Pixmap::from_vec(data, size)
         .ok_or_else(|| LuaError::RuntimeError("Invalid raster dimensions".into()))?;
+    if flatten {
+        pixmap.fill(Color::WHITE);
+    }
     let transform = Transform::from_scale(scale_x, scale_y);
     resvg::render(&tree, transform, &mut pixmap.as_mut());
     let png = pixmap

@@ -7,7 +7,7 @@ package._name = "svgx"
 local inlineSVGCount = 0
 local svgCache = {}
 
-local function _key (sourceKey, density, width, height, resolution, antialiasing)
+local function _key (sourceKey, density, width, height, resolution, antialiasing, flatten)
    local key = table.concat({
       "svgx",
       resolution and "raster" or "vector",
@@ -21,6 +21,7 @@ local function _key (sourceKey, density, width, height, resolution, antialiasing
          tostring(width or "-"),
          tostring(height or "-"),
          tostring(antialiasing),
+         tostring(flatten),
       }, "|")
    end
    return key
@@ -46,6 +47,7 @@ local function drawSVG (svgdata, options, src)
    local density = options.density and SU.cast("number", options.density)
    local resolution = options.resolution and SU.cast("number", options.resolution)
    local antialiasing = SU.boolean(options.antialiasing, SILE.settings:get("svg.antialiasing"))
+   local flatten = SU.boolean(options.flatten, false)
    local width = options.width and SU.cast("measurement", options.width):absolute():tonumber()
    local height = options.height and SU.cast("measurement", options.height):absolute():tonumber()
    if width and width <= 0 or height and height <= 0 then
@@ -54,7 +56,7 @@ local function drawSVG (svgdata, options, src)
 
    local naturalWidth
    local naturalHeight
-   local key = _key(src, density, width, height, resolution, antialiasing)
+   local key = _key(src, density, width, height, resolution, antialiasing, flatten)
    local entry = svgCache[key]
    if entry then
       if svgdata then
@@ -118,7 +120,10 @@ local function drawSVG (svgdata, options, src)
    local data
    local method
    if resolution then
-      data = converter.to_png(svgdata, width, height, resolution, density, baseDir, { antialiasing = antialiasing })
+      data = converter.to_png(svgdata, width, height, resolution, density, baseDir, {
+         antialiasing = antialiasing,
+         flatten = flatten,
+      })
       method = "drawPNGFromMemory"
    else
       data = converter.to_pdf(svgdata, density, baseDir)
@@ -181,6 +186,8 @@ Images are converted to vector PDF in memory by default; \autodoc:parameter{reso
 For raster output, \autodoc:setting{svg.antialiasing} controls shape and text antialiasing and defaults to true.
 The \autodoc:parameter{antialiasing} option overrides the setting.
 Note that an SVG’s own \code{shape-rendering} or \code{text-rendering} can override either.
+The \autodoc:parameter{flatten=true} option renders the PNG onto a white background (removing transparency).
+You probably do not want to flatten images for production, but it might be handy for checking things before going to print, if multiple layers or transparency are involved.
 
 Relative images referenced by an SVG file are resolved relative to that file; raw SVG uses the working directory.
 \end{document}
