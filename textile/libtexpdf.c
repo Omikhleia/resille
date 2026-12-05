@@ -278,6 +278,11 @@ pdf_obj * texpdf_ximage_get_reference(int xobj_id)
   return pdf_ximage_get_reference(xobj_id);
 }
 
+int texpdf_ximage_findresource(const char *ident)
+{
+  return pdf_ximage_findresource(ident);
+}
+
 int texpdf_ximage_load_image(const char *ident, const char *filename, load_options options)
 {
   return pdf_ximage_load_image(ident, filename, options);
@@ -288,9 +293,9 @@ int texpdf_ximage_load_pdf_from_memory(const char *ident, const void *data, size
   return pdf_ximage_load_pdf_from_memory(ident, data, length, options);
 }
 
-int texpdf_ximage_load_png_from_memory(const void *data, size_t length, load_options options)
+int texpdf_ximage_load_png_from_memory(const char *ident, const void *data, size_t length, load_options options)
 {
-  return pdf_ximage_load_png_from_memory(data, length, options);
+  return pdf_ximage_load_png_from_memory(ident, data, length, options);
 }
 
 void texpdf_ximage_init_image_info(ximage_info *info)

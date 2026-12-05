@@ -210,22 +210,31 @@ function outputter:drawImage (src, x, y, width, height, pageno)
    pdf.drawimage(src, trueXCoord(x), trueYCoord(y), width, height, pageno or 1)
 end
 
-function outputter:drawPDFFromMemory (data, x, y, width, height)
+function outputter:drawPDFFromMemory (data, x, y, width, height, ident)
    x = SU.cast("number", x)
    y = SU.cast("number", y)
    width = SU.cast("number", width)
    height = SU.cast("number", height)
    self:_ensureInit()
-   pdf.drawpdffrommemory(data, trueXCoord(x), trueYCoord(y), width, height)
+   pdf.drawpdffrommemory(data, trueXCoord(x), trueYCoord(y), width, height, ident)
 end
 
-function outputter:drawPNGFromMemory (data, x, y, width, height)
+function outputter:drawPNGFromMemory (data, x, y, width, height, ident)
    x = SU.cast("number", x)
    y = SU.cast("number", y)
    width = SU.cast("number", width)
    height = SU.cast("number", height)
    self:_ensureInit()
-   pdf.drawpngfrommemory(data, trueXCoord(x), trueYCoord(y), width, height)
+   pdf.drawpngfrommemory(data, trueXCoord(x), trueYCoord(y), width, height, ident)
+end
+
+function outputter:drawReferencedImage (ident, x, y, width, height)
+   x = SU.cast("number", x)
+   y = SU.cast("number", y)
+   width = SU.cast("number", width)
+   height = SU.cast("number", height)
+   self:_ensureInit()
+   pdf.drawrefimage(ident, trueXCoord(x), trueYCoord(y), width, height)
 end
 
 function outputter:getImageSize (src, pageno)

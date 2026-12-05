@@ -34,7 +34,6 @@
 #define IS_PDFOBJ_INDIRECTTYPE(o) ((o) && texpdf_obj_typeof((o)) == PDF_INDIRECT)
 
 static int document_opened = 0;
-static unsigned long internal_pdf_count = 0;
 double height = 0.0;
 double precision = 65536.0;
 
@@ -78,7 +77,6 @@ int je_pdf_init (lua_State *L) {
   texpdf_tt_aux_set_always_embed();
   texpdf_open_document(fn, NULL, id1, id2, settings);
   document_opened = 1;
-  internal_pdf_count = 0;
   texpdf_doc_set_mediabox(0, &mediabox);
   texpdf_add_dict(texpdf_doc_get_dictionary("Info"),
                texpdf_new_name("Producer"),
@@ -391,9 +389,18 @@ int je_pdf_metadata(lua_State *L) {
 }
 /* Images */
 
+static void draw_xobject(int xobj_id, double ref_x, double ref_y, double w, double h) {
+  transform_info ti;
+  texpdf_transform_info_clear(&ti);
+  ti.width = w;
+  ti.height = h;
+  ti.flags |= (INFO_HAS_WIDTH|INFO_HAS_HEIGHT);
+
+  texpdf_dev_put_image(xobj_id, &ti, ref_x, ref_y, NULL);
+}
+
 int je_pdf_drawimage(lua_State *L) {
   const char* filename = luaL_checkstring(L, 1);
-  transform_info ti;
   double x = luaL_checknumber(L, 2);
   double y = luaL_checknumber(L, 3);
   double w = luaL_checknumber(L, 4);
@@ -402,59 +409,63 @@ int je_pdf_drawimage(lua_State *L) {
   load_options options = { 0 };
   int form_id;
 
+  ASSERT_PDF_OPENED(p);
   options.page_no = (int) page_no;
   options.bbox_type = pdf_page_boundary__auto;
   form_id = texpdf_ximage_load_image(filename, filename, options);
 
-  texpdf_transform_info_clear(&ti);
-  ti.width = w;
-  ti.height = h;
-  ti.flags |= (INFO_HAS_WIDTH|INFO_HAS_HEIGHT);
-
-  ASSERT_PDF_OPENED(p);
-  texpdf_dev_put_image(form_id, &ti, x, -h-y, NULL);
+  draw_xobject(form_id, x, -h-y, w, h);
   return 0;
 }
 
-static int je_pdf_drawfrommemory(lua_State *L, int is_png) {
+static int drawfrommemory(lua_State *L, int is_png) {
   size_t length;
   const char *data = luaL_checklstring(L, 1, &length);
-  char ident[sizeof("__internal__") + sizeof(unsigned long) * CHAR_BIT];
   double x = luaL_checknumber(L, 2);
   double y = luaL_checknumber(L, 3);
   double w = luaL_checknumber(L, 4);
   double h = luaL_checknumber(L, 5);
+  const char *ident = luaL_checkstring(L, 6);
   load_options options = { 0 };
-  transform_info ti;
   int form_id;
 
   ASSERT_PDF_OPENED(p);
   options.page_no = 1;
   options.bbox_type = pdf_page_boundary__auto;
-  if (is_png) {
-    form_id = texpdf_ximage_load_png_from_memory(data, length, options);
-  } else {
-    if (internal_pdf_count == ULONG_MAX)
-      return luaL_error(L, "Too many in-memory PDFs");
-    snprintf(ident, sizeof(ident), "__internal__%lu", ++internal_pdf_count);
+
+  if (is_png)
+    form_id = texpdf_ximage_load_png_from_memory(ident, data, length, options);
+  else
     form_id = texpdf_ximage_load_pdf_from_memory(ident, data, length, options);
-  }
   if (form_id < 0)
     return luaL_error(L, "Unable to import in-memory %s", is_png ? "PNG" : "PDF");
-  texpdf_transform_info_clear(&ti);
-  ti.width = w;
-  ti.height = h;
-  ti.flags |= (INFO_HAS_WIDTH|INFO_HAS_HEIGHT);
-  texpdf_dev_put_image(form_id, &ti, x, -h-y, NULL);
+
+  draw_xobject(form_id, x, -h-y, w, h);
   return 0;
 }
 
 int je_pdf_drawpdffrommemory(lua_State *L) {
-  return je_pdf_drawfrommemory(L, 0);
+  return drawfrommemory(L, 0);
 }
 
 int je_pdf_drawpngfrommemory(lua_State *L) {
-  return je_pdf_drawfrommemory(L, 1);
+  return drawfrommemory(L, 1);
+}
+
+int je_pdf_drawrefimage(lua_State *L) {
+  const char *ident = luaL_checkstring(L, 1);
+  double x = luaL_checknumber(L, 2);
+  double y = luaL_checknumber(L, 3);
+  double w = luaL_checknumber(L, 4);
+  double h = luaL_checknumber(L, 5);
+
+  ASSERT_PDF_OPENED(p);
+  int id = texpdf_ximage_findresource(ident);
+  if (id < 0 || texpdf_ximage_get_subtype(id) < 0)
+    return luaL_error(L, "Invalid image resource identifier");
+
+  draw_xobject(id, x, -h-y, w, h);
+  return 0;
 }
 
 int je_pdf_transform(lua_State *L) {
@@ -663,6 +674,7 @@ static const struct luaL_Reg lib_table [] = {
   {"drawimage", je_pdf_drawimage},
   {"drawpdffrommemory", je_pdf_drawpdffrommemory},
   {"drawpngfrommemory", je_pdf_drawpngfrommemory},
+  {"drawrefimage", je_pdf_drawrefimage},
   {"colorpop", je_pdf_colorpop},
   {"colorpush_rgb", je_pdf_colorpush_rgb},
   {"colorpush_cmyk", je_pdf_colorpush_cmyk},

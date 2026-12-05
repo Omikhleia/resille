@@ -411,6 +411,13 @@ pdf_ximage_load_pdf_from_memory (const char *ident, const void *data, size_t len
 
   if (!ident || !*ident || !data || !length)
     return -1;
+  id = pdf_ximage_findresource(ident);
+  if (id >= 0 && _ic.ximages[id].subtype >= 0) {
+    // Resource already loaded (as XObject)
+    // Assume failure, the passed data and options could differ from the already loaded resource.
+    return -1;
+  }
+
   fp = fmemopen((void *) data, length, "rb");
   if (!fp)
     return -1;
@@ -419,7 +426,7 @@ pdf_ximage_load_pdf_from_memory (const char *ident, const void *data, size_t len
     return -1;
   }
   rewind(fp);
-  id = load_image(NULL, NULL, ident, IMAGE_TYPE_PDF, fp, options);
+  id = load_image(ident, NULL, ident, IMAGE_TYPE_PDF, fp, options);
   fclose(fp);
   return id;
 #else
@@ -432,14 +439,20 @@ pdf_ximage_load_pdf_from_memory (const char *ident, const void *data, size_t len
 }
 
 int
-pdf_ximage_load_png_from_memory (const void *data, size_t length, load_options options)
+pdf_ximage_load_png_from_memory (const char *ident, const void *data, size_t length, load_options options)
 {
 #if defined(HAVE_FMEMOPEN) && defined(HAVE_LIBPNG)
   FILE *fp;
   int id;
 
-  if (!data || !length)
+  if (!ident || !*ident || !data || !length)
     return -1;
+  id = pdf_ximage_findresource(ident);
+  if (id >= 0 && _ic.ximages[id].subtype >= 0) {
+    // Resource already loaded (as XObject)
+    // Assume failure, the passed data and options could differ from the already loaded resource.
+    return -1;
+  }
   fp = fmemopen((void *) data, length, "rb");
   if (!fp)
     return -1;
@@ -448,10 +461,11 @@ pdf_ximage_load_png_from_memory (const void *data, size_t length, load_options o
     return -1;
   }
   rewind(fp);
-  id = load_image(NULL, NULL, NULL, IMAGE_TYPE_PNG, fp, options);
+  id = load_image(ident, NULL, NULL, IMAGE_TYPE_PNG, fp, options);
   fclose(fp);
   return id;
 #else
+  (void) ident;
   (void) data;
   (void) length;
   (void) options;

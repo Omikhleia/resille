@@ -4,15 +4,78 @@ local converter = require("svgconverter")
 local package = pl.class(base)
 package._name = "svgx"
 
-local function drawSVG (svgdata, options, baseDir)
+local inlineSVGCount = 0
+local svgCache = {}
+
+local function _key (sourceKey, density, width, height, resolution)
+   local key = table.concat({
+      "svgx",
+      resolution and "raster" or "vector",
+      sourceKey,
+      tostring(density or "-"),
+   }, "|")
+   if resolution then
+      key = table.concat({
+         key,
+         tostring(resolution or "-"),
+         tostring(width or "-"),
+         tostring(height or "-"),
+      }, "|")
+   end
+   return key
+end
+
+local function _readSVGFile (src)
+   local file, err = io.open(src, "rb")
+   if not file then
+      SU.error("Couldn't open SVG file " .. src .. ": " .. err)
+   end
+   local data, readError = file:read("*a")
+   local closed, closeError = file:close()
+   if not data then
+      SU.error("Couldn't read SVG file " .. src .. ": " .. readError)
+   end
+   if not closed then
+      SU.error("Couldn't close SVG file " .. src .. ": " .. closeError)
+   end
+   return data
+end
+
+local function drawSVG (svgdata, options, src)
    local density = options.density and SU.cast("number", options.density)
    local resolution = options.resolution and SU.cast("number", options.resolution)
-   local naturalWidth, naturalHeight = converter.size(svgdata, density, baseDir)
    local width = options.width and SU.cast("measurement", options.width):absolute():tonumber()
    local height = options.height and SU.cast("measurement", options.height):absolute():tonumber()
    if width and width <= 0 or height and height <= 0 then
       SU.error("SVG dimensions must be positive")
    end
+
+   local naturalWidth
+   local naturalHeight
+   local key = _key(src, density, width, height, resolution)
+   local entry = svgCache[key]
+   if entry then
+      if svgdata then
+         -- Should not happen, inline SVG only occurs once per sourceKey
+         SU.error("SVG file " .. src .. " was already cached")
+      end
+      naturalWidth = entry.naturalWidth
+      naturalHeight = entry.naturalHeight
+      SU.debug("svgx", "Using cached SVG", key)
+   else
+      local baseDir
+      if not svgdata then
+         baseDir = pl.path.dirname(src)
+         svgdata = _readSVGFile(src)
+      end
+      naturalWidth, naturalHeight = converter.size(svgdata, density, baseDir)
+      svgCache[key] = {
+         naturalWidth = naturalWidth,
+         naturalHeight = naturalHeight,
+      }
+      SU.debug("svgx", "Caching SVG ", key)
+   end
+
    if width and not height then
       height = width * naturalHeight / naturalWidth
    elseif height and not width then
@@ -21,26 +84,59 @@ local function drawSVG (svgdata, options, baseDir)
       width = width or naturalWidth
       height = height or naturalHeight
    end
+
+   if entry then
+      -- IMPLEMENTATION NODE
+      -- The assumption here is that hboxes won't be re-ordered, we have already
+      -- passed and drawn a non-cached SVG.
+      -- This is sound in normal text flow, but I am never sure what the RTL or BTT
+      -- logic might reorder...
+      -- If that assumption does not hold, we would have to first record the XObject
+      -- (before outputting). That would be doable, but it needs a bit more exposure
+      -- of internals from the outputter (and justenoughpdf), so let's assume our
+      -- assumption holds for now.
+      SILE.typesetter:pushHbox({
+         width = width,
+         height = height,
+         depth = 0,
+         outputYourself = function (node, typesetter)
+            SILE.outputter:drawReferencedImage(
+               key,
+               typesetter.frame.state.cursorX,
+               typesetter.frame.state.cursorY - node.height,
+               node.width,
+               node.height
+            )
+            typesetter.frame:advanceWritingDirection(node.width)
+         end,
+      })
+      return -- Done
+   end
+
    local data
+   local method
    if resolution then
       data = converter.to_png(svgdata, width, height, resolution, density, baseDir)
+      method = "drawPNGFromMemory"
    else
       data = converter.to_pdf(svgdata, density, baseDir)
+      method = "drawPDFFromMemory"
    end
-   local method = resolution and "drawPNGFromMemory" or "drawPDFFromMemory"
    SILE.typesetter:pushHbox({
-      value = data,
       width = width,
       height = height,
       depth = 0,
       outputYourself = function (node, typesetter)
+         local x = typesetter.frame.state.cursorX
+         local y = typesetter.frame.state.cursorY - node.height
          SILE.outputter[method](
             SILE.outputter,
-            node.value,
-            typesetter.frame.state.cursorX,
-            typesetter.frame.state.cursorY - node.height,
+            data,
+            x,
+            y,
             node.width,
-            node.height
+            node.height,
+            key
          )
          typesetter.frame:advanceWritingDirection(node.width)
       end,
@@ -49,7 +145,8 @@ end
 
 function package:registerRawHandlers ()
    self:registerRawHandler("svgx", function (options, content)
-      drawSVG(content[1], options)
+      inlineSVGCount = inlineSVGCount + 1
+      drawSVG(content[1], options, "svg_" .. inlineSVGCount)
    end)
 end
 
@@ -57,19 +154,7 @@ function package:registerCommands ()
    self:registerCommand("svgx", function (options, _)
       local src = SU.required(options, "src", "filename")
       src = SILE.resolveFile(src) or SU.error("Couldn't find file " .. src)
-      local file, err = io.open(src, "rb")
-      if not file then
-         SU.error("Couldn't open SVG file " .. src .. ": " .. err)
-      end
-      local data, readError = file:read("*a")
-      local closed, closeError = file:close()
-      if not data then
-         SU.error("Couldn't read SVG file " .. src .. ": " .. readError)
-      end
-      if not closed then
-         SU.error("Couldn't close SVG file " .. src .. ": " .. closeError)
-      end
-      drawSVG(data, options, pl.path.dirname(src))
+      drawSVG(nil, options, src)
    end, "Insert an SVG image from the specified src file")
 end
 

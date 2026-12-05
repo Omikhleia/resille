@@ -69,7 +69,7 @@ extern int      pdf_ximage_findresource   (const char *ident);
 extern int      pdf_ximage_load_image     (const char *ident, const char *filename, load_options options);
 /* BEGIN LIBTEXPDF PATCH */
 extern int      pdf_ximage_load_pdf_from_memory (const char *ident, const void *data, size_t length, load_options options);
-extern int      pdf_ximage_load_png_from_memory (const void *data, size_t length, load_options options);
+extern int      pdf_ximage_load_png_from_memory (const char *ident, const void *data, size_t length, load_options options);
 /* END LIBTEXPDF PATCH */
 extern int      pdf_ximage_defineresource (const char *ident, int subtype, void *cdata, pdf_obj *resource);
 extern int      pdf_ximage_reserve        (const char *ident);
