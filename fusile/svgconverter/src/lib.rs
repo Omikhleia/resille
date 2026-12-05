@@ -26,6 +26,7 @@
 //     - antialiasing: boolean (default: true): controls shape and text antialiasing.
 //       SVG rendering hints can override it.
 //     - flatten: boolean (default: false): render onto a white background.
+//     - grayscale: boolean (default: false): convert the rendered PNG to grayscale.
 //
 // SVG density is optional and defaults to 96: CSS defines 1 px as 1/96 inch, which
 // is 0.75 pt. Physical units such as mm should retain their physical size.
@@ -177,6 +178,7 @@ fn svg_to_png(
 
     let antialiasing = boolean_option(options.as_ref(), "antialiasing", true)?;
     let flatten = boolean_option(options.as_ref(), "flatten", false)?;
+    let grayscale = boolean_option(options.as_ref(), "grayscale", false)?;
     let (tree, density) = parse_svg(&svg_data, density, base_dir, antialiasing)?;
     let (natural_width, natural_height) = size_in_points(&tree, density);
     let (width, height) = match (width, height) {
@@ -215,6 +217,19 @@ fn svg_to_png(
     }
     let transform = Transform::from_scale(scale_x, scale_y);
     resvg::render(&tree, transform, &mut pixmap.as_mut());
+    if grayscale {
+        for pixel in pixmap.data_mut().chunks_exact_mut(4) {
+            // ITU-R BT.601 luma weights; premultiplied alpha is preserved.
+            let gray = (299 * u32::from(pixel[0])
+                + 587 * u32::from(pixel[1])
+                + 114 * u32::from(pixel[2])
+                + 500)
+                / 1000;
+            pixel[0] = gray as u8;
+            pixel[1] = gray as u8;
+            pixel[2] = gray as u8;
+        }
+    }
     let png = pixmap
         .encode_png()
         .map_err(|error| LuaError::RuntimeError(format!("PNG encoding error: {error}")))?;

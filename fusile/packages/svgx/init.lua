@@ -7,7 +7,7 @@ package._name = "svgx"
 local inlineSVGCount = 0
 local svgCache = {}
 
-local function _key (sourceKey, density, width, height, resolution, antialiasing, flatten)
+local function _key (sourceKey, density, width, height, resolution, antialiasing, flatten, grayscale)
    local key = table.concat({
       "svgx",
       resolution and "raster" or "vector",
@@ -22,6 +22,7 @@ local function _key (sourceKey, density, width, height, resolution, antialiasing
          tostring(height or "-"),
          tostring(antialiasing),
          tostring(flatten),
+         tostring(grayscale),
       }, "|")
    end
    return key
@@ -48,6 +49,7 @@ local function drawSVG (svgdata, options, src)
    local resolution = options.resolution and SU.cast("number", options.resolution)
    local antialiasing = SU.boolean(options.antialiasing, SILE.settings:get("svg.antialiasing"))
    local flatten = SU.boolean(options.flatten, false)
+   local grayscale = SU.boolean(options.grayscale, false)
    local width = options.width and SU.cast("measurement", options.width):absolute():tonumber()
    local height = options.height and SU.cast("measurement", options.height):absolute():tonumber()
    if width and width <= 0 or height and height <= 0 then
@@ -56,7 +58,7 @@ local function drawSVG (svgdata, options, src)
 
    local naturalWidth
    local naturalHeight
-   local key = _key(src, density, width, height, resolution, antialiasing, flatten)
+   local key = _key(src, density, width, height, resolution, antialiasing, flatten, grayscale)
    local entry = svgCache[key]
    if entry then
       if svgdata then
@@ -123,6 +125,7 @@ local function drawSVG (svgdata, options, src)
       data = converter.to_png(svgdata, width, height, resolution, density, baseDir, {
          antialiasing = antialiasing,
          flatten = flatten,
+         grayscale = grayscale,
       })
       method = "drawPNGFromMemory"
    else
@@ -188,6 +191,7 @@ The \autodoc:parameter{antialiasing} option overrides the setting.
 Note that an SVG’s own \code{shape-rendering} or \code{text-rendering} can override either.
 The \autodoc:parameter{flatten=true} option renders the PNG onto a white background (removing transparency).
 You probably do not want to flatten images for production, but it might be handy for checking things before going to print, if multiple layers or transparency are involved.
+The \autodoc:parameter{grayscale=true} option converts the rendered PNG to grayscale.
 
 Relative images referenced by an SVG file are resolved relative to that file; raw SVG uses the working directory.
 \end{document}
