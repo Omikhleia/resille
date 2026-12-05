@@ -401,6 +401,79 @@ int utf8name_failed = 0;
 
 #define dpx_streq(a, b) ((a) == (b) || (a) && (b) && strcmp(a, b) == 0)
 
+/* BEGIN LIBTEXPDF PATCH */
+int
+pdf_ximage_load_pdf_from_memory (const char *ident, const void *data, size_t length, load_options options)
+{
+#ifdef HAVE_FMEMOPEN
+  FILE *fp;
+  int id;
+
+  if (!ident || !*ident || !data || !length)
+    return -1;
+  id = pdf_ximage_findresource(ident);
+  if (id >= 0 && _ic.ximages[id].subtype >= 0) {
+    // Resource already loaded (as XObject)
+    // Assume failure, the passed data and options could differ from the already loaded resource.
+    return -1;
+  }
+
+  fp = fmemopen((void *) data, length, "rb");
+  if (!fp)
+    return -1;
+  if (!check_for_pdf(fp)) {
+    fclose(fp);
+    return -1;
+  }
+  rewind(fp);
+  id = load_image(ident, NULL, ident, IMAGE_TYPE_PDF, fp, options);
+  fclose(fp);
+  return id;
+#else
+  (void) ident;
+  (void) data;
+  (void) length;
+  (void) options;
+  return -1;
+#endif
+}
+
+int
+pdf_ximage_load_png_from_memory (const char *ident, const void *data, size_t length, load_options options)
+{
+#if defined(HAVE_FMEMOPEN) && defined(HAVE_LIBPNG)
+  FILE *fp;
+  int id;
+
+  if (!ident || !*ident || !data || !length)
+    return -1;
+  id = pdf_ximage_findresource(ident);
+  if (id >= 0 && _ic.ximages[id].subtype >= 0) {
+    // Resource already loaded (as XObject)
+    // Assume failure, the passed data and options could differ from the already loaded resource.
+    return -1;
+  }
+  fp = fmemopen((void *) data, length, "rb");
+  if (!fp)
+    return -1;
+  if (!check_for_png(fp)) {
+    fclose(fp);
+    return -1;
+  }
+  rewind(fp);
+  id = load_image(ident, NULL, NULL, IMAGE_TYPE_PNG, fp, options);
+  fclose(fp);
+  return id;
+#else
+  (void) ident;
+  (void) data;
+  (void) length;
+  (void) options;
+  return -1;
+#endif
+}
+/* END LIBTEXPDF PATCH */
+
 int
 pdf_ximage_load_image (const char *ident, const char *filename, load_options options)
 {

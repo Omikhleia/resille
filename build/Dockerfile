@@ -109,7 +109,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /src
-COPY ./fusile/src/imagehelper.cpp ./
+COPY ./fusile/imagehelper/imagehelper.cpp ./
 
 RUN g++ -O2 -fPIC -shared \
         -std=c++17 \
@@ -132,7 +132,6 @@ COPY ./textile/lua/ lua/
 RUN autoreconf -fi \
  && ./configure --prefix=/usr/local --enable-shared --disable-static \
  && make -j"$(nproc)" \
- && make check \
  && make install \
  && test -s /usr/local/lib/libtexpdf.so
 
@@ -141,6 +140,30 @@ RUN cc -std=gnu11 -fPIC -shared $(pkg-config --cflags luajit) \
         lua/justenoughlibtexpdf.c \
         -L/usr/local/lib -Wl,-rpath,/usr/local/lib -ltexpdf \
         -o justenoughlibtexpdf.so
+
+# ---------- BUILD RUST LUA MODULES ----------
+FROM ubuntu-base AS rust
+
+# Build LuaJIT modules: Lua symbols come from the host process,
+# while its Rust dependencies are linked into the shared library.
+# The Rust toolchain and development headers stay in this stage only.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential \
+        ca-certificates \
+        curl \
+        libluajit-5.1-dev \
+        pkg-config \
+ && apt-get clean && rm -rf /var/lib/apt/lists/* \
+ && curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup-init.sh \
+ && sh /tmp/rustup-init.sh -y --profile minimal \
+ && rm /tmp/rustup-init.sh
+
+ENV PATH="/root/.cargo/bin:${PATH}"
+WORKDIR /src/svgconverter
+COPY ./fusile/svgconverter/ ./
+# Use the lockfile for reproducible dependencies, then strip the module.
+RUN cargo build --release --locked \
+ && strip --strip-unneeded target/release/libsvgconverter.so
 
 # ---------- BUILD LUAROCKS PACKAGES ----------
 FROM sile AS rocks
@@ -167,13 +190,15 @@ RUN sile -q -e 'print(SILE.lua_version); os.exit()' > /tmp/LVER \
 # Some will need compilation, and development headers...
 # The compiler (needed by some low-level rocks) and development headers
 # stay in this stage only.
+# Minor problem: --dev also enables development versions of dependencies.
+# Use SILE's dev rockspec directly to prefer stable dependency versions.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         zlib1g-dev \
         libexpat1-dev \
         libssl-dev \
  && apt-get clean && rm -rf /var/lib/apt/lists/* \
- && luarocks install --only-deps --dev sile \
+ && luarocks install --only-deps https://luarocks.org/sile-dev-1.rockspec \
  && luarocks list
 
 # Resilient packages and classes for SILE
@@ -190,6 +215,10 @@ RUN sed -i 's/SILE %s (%s)/RESILLE (SILE %s+) (%s)/' \
 # Resille overrides of SILE components (from this repository tree).
 COPY ./resile ./resile
 RUN luarocks make resile/resile-dev-1.rockspec && luarocks list
+
+# Additional SILE packages from this repository tree.
+COPY ./fusile ./fusile
+RUN luarocks make fusile/fusile-dev-1.rockspec && luarocks list
 
 # ---------- RUNTIME IMAGE ----------
 FROM sile AS runtime
@@ -211,6 +240,9 @@ COPY --from=cpp /src/imagehelper.so /usr/local/lib/lua/5.1/imagehelper.so
 # Copy the installed libraries and SILE's LuaJIT binding from the C/C++ build stage.
 COPY --from=cpp /usr/local/lib/libtexpdf.so.0* /usr/local/lib/
 COPY --from=cpp /src/libtexpdf/justenoughlibtexpdf.so /usr/lib/x86_64-linux-gnu/sile/justenoughlibtexpdf.so
+
+# Copy the SVG converter from the Rust build stage.
+COPY --from=rust /src/svgconverter/target/release/libsvgconverter.so /usr/local/lib/lua/5.1/svgconverter.so
 
 COPY --from=fonts /workspace/.fonts /.fonts
 

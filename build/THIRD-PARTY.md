@@ -48,10 +48,21 @@ SILE comes from a PPA, so its source is in the PPA's source package on Launchpad
 | libtexpdf | `libtexpdf.so.0` (replaces SILE's version) | GPL-3.0-only (derived from dvipdfm-x 2026.1) |
 | justenoughlibtexpdf | `justenoughlibtexpdf.so` (replaces SILE's version) | GPL-3.0-only |
 | imagehelper | `imagehelper.so` | GPL-3.0-only |
-| poppler (poppler-cpp) | `libpoppler-cpp0t64`, linked by `imagehelper.so` | GPL-2, GPL-3 (some files GPL-2+) |
-| libpng | linked by `imagehelper.so` and `libtexpdf.so.0` | PNG Reference Library License v2 |
-| libjpeg-turbo | linked by `imagehelper.so` | BSD-3-Clause, IJG, zlib |
-| OpenJPEG | linked by `imagehelper.so` | BSD-2-Clause |
+| svgconverter | `svgconverter.so` | GPL-3.0-only |
+| poppler (poppler-cpp) | `libpoppler-cpp0t64`, dynamically linked by `imagehelper.so` | GPL-2, GPL-3 (some files GPL-2+) |
+| libpng | dynamically linked by `imagehelper.so` and `libtexpdf.so.0` | PNG Reference Library License v2 |
+| libjpeg-turbo | dynamically linked by `imagehelper.so` | BSD-3-Clause, IJG, zlib |
+| OpenJPEG | dynamically linked by `imagehelper.so` | BSD-2-Clause |
+
+### Additional statically-linked components
+
+Main Rust dependencies linked into `svgconverter.so`:
+
+| Component | License |
+|---|---|
+| krilla, krilla-svg, usvg, resvg | Dual MIT / Apache-2.0 |
+| tiny-skia | BSD-3-Clause |
+| mlua | MIT |
 
 ## Rocks
 

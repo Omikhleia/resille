@@ -19,6 +19,7 @@
 #include <stdio.h>
 #include <assert.h>
 #include <stdint.h>
+#include <limits.h>
 
 #include <lua.h>
 #include <lauxlib.h>
@@ -388,9 +389,18 @@ int je_pdf_metadata(lua_State *L) {
 }
 /* Images */
 
+static void draw_xobject(int xobj_id, double ref_x, double ref_y, double w, double h) {
+  transform_info ti;
+  texpdf_transform_info_clear(&ti);
+  ti.width = w;
+  ti.height = h;
+  ti.flags |= (INFO_HAS_WIDTH|INFO_HAS_HEIGHT);
+
+  texpdf_dev_put_image(xobj_id, &ti, ref_x, ref_y, NULL);
+}
+
 int je_pdf_drawimage(lua_State *L) {
   const char* filename = luaL_checkstring(L, 1);
-  transform_info ti;
   double x = luaL_checknumber(L, 2);
   double y = luaL_checknumber(L, 3);
   double w = luaL_checknumber(L, 4);
@@ -399,17 +409,62 @@ int je_pdf_drawimage(lua_State *L) {
   load_options options = { 0 };
   int form_id;
 
+  ASSERT_PDF_OPENED(p);
   options.page_no = (int) page_no;
   options.bbox_type = pdf_page_boundary__auto;
   form_id = texpdf_ximage_load_image(filename, filename, options);
 
-  texpdf_transform_info_clear(&ti);
-  ti.width = w;
-  ti.height = h;
-  ti.flags |= (INFO_HAS_WIDTH|INFO_HAS_HEIGHT);
+  draw_xobject(form_id, x, -h-y, w, h);
+  return 0;
+}
+
+static int drawfrommemory(lua_State *L, int is_png) {
+  size_t length;
+  const char *data = luaL_checklstring(L, 1, &length);
+  double x = luaL_checknumber(L, 2);
+  double y = luaL_checknumber(L, 3);
+  double w = luaL_checknumber(L, 4);
+  double h = luaL_checknumber(L, 5);
+  const char *ident = luaL_checkstring(L, 6);
+  load_options options = { 0 };
+  int form_id;
 
   ASSERT_PDF_OPENED(p);
-  texpdf_dev_put_image(form_id, &ti, x, -h-y, NULL);
+  options.page_no = 1;
+  options.bbox_type = pdf_page_boundary__auto;
+
+  if (is_png)
+    form_id = texpdf_ximage_load_png_from_memory(ident, data, length, options);
+  else
+    form_id = texpdf_ximage_load_pdf_from_memory(ident, data, length, options);
+  if (form_id < 0)
+    return luaL_error(L, "Unable to import in-memory %s", is_png ? "PNG" : "PDF");
+
+  draw_xobject(form_id, x, -h-y, w, h);
+  return 0;
+}
+
+int je_pdf_drawpdffrommemory(lua_State *L) {
+  return drawfrommemory(L, 0);
+}
+
+int je_pdf_drawpngfrommemory(lua_State *L) {
+  return drawfrommemory(L, 1);
+}
+
+int je_pdf_drawrefimage(lua_State *L) {
+  const char *ident = luaL_checkstring(L, 1);
+  double x = luaL_checknumber(L, 2);
+  double y = luaL_checknumber(L, 3);
+  double w = luaL_checknumber(L, 4);
+  double h = luaL_checknumber(L, 5);
+
+  ASSERT_PDF_OPENED(p);
+  int id = texpdf_ximage_findresource(ident);
+  if (id < 0 || texpdf_ximage_get_subtype(id) < 0)
+    return luaL_error(L, "Invalid image resource identifier");
+
+  draw_xobject(id, x, -h-y, w, h);
   return 0;
 }
 
@@ -617,6 +672,9 @@ static const struct luaL_Reg lib_table [] = {
   {"setcolor_cmyk", je_pdf_setcolor_cmyk},
   {"setcolor_gray", je_pdf_setcolor_gray},
   {"drawimage", je_pdf_drawimage},
+  {"drawpdffrommemory", je_pdf_drawpdffrommemory},
+  {"drawpngfrommemory", je_pdf_drawpngfrommemory},
+  {"drawrefimage", je_pdf_drawrefimage},
   {"colorpop", je_pdf_colorpop},
   {"colorpush_rgb", je_pdf_colorpush_rgb},
   {"colorpush_cmyk", je_pdf_colorpush_cmyk},
