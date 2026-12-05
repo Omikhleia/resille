@@ -7,7 +7,7 @@ package._name = "svgx"
 local inlineSVGCount = 0
 local svgCache = {}
 
-local function _key (sourceKey, density, width, height, resolution)
+local function _key (sourceKey, density, width, height, resolution, antialiasing)
    local key = table.concat({
       "svgx",
       resolution and "raster" or "vector",
@@ -20,6 +20,7 @@ local function _key (sourceKey, density, width, height, resolution)
          tostring(resolution or "-"),
          tostring(width or "-"),
          tostring(height or "-"),
+         tostring(antialiasing),
       }, "|")
    end
    return key
@@ -44,6 +45,7 @@ end
 local function drawSVG (svgdata, options, src)
    local density = options.density and SU.cast("number", options.density)
    local resolution = options.resolution and SU.cast("number", options.resolution)
+   local antialiasing = SU.boolean(options.antialiasing, SILE.settings:get("svg.antialiasing"))
    local width = options.width and SU.cast("measurement", options.width):absolute():tonumber()
    local height = options.height and SU.cast("measurement", options.height):absolute():tonumber()
    if width and width <= 0 or height and height <= 0 then
@@ -52,7 +54,7 @@ local function drawSVG (svgdata, options, src)
 
    local naturalWidth
    local naturalHeight
-   local key = _key(src, density, width, height, resolution)
+   local key = _key(src, density, width, height, resolution, antialiasing)
    local entry = svgCache[key]
    if entry then
       if svgdata then
@@ -116,7 +118,7 @@ local function drawSVG (svgdata, options, src)
    local data
    local method
    if resolution then
-      data = converter.to_png(svgdata, width, height, resolution, density, baseDir)
+      data = converter.to_png(svgdata, width, height, resolution, density, baseDir, { antialiasing = antialiasing })
       method = "drawPNGFromMemory"
    else
       data = converter.to_pdf(svgdata, density, baseDir)
@@ -158,20 +160,29 @@ function package:registerCommands ()
    end, "Insert an SVG image from the specified src file")
 end
 
+function package:declareSettings ()
+   SILE.settings:declare({
+      parameter = "svg.antialiasing",
+      type = "boolean",
+      default = true,
+      help = "Antialias shapes and text when rasterizing SVGs",
+   })
+end
+
 package.documentation = [[
 \begin{document}
-The \autodoc:package{svgx} package provides \autodoc:command{\svgx[src=<file>]}
-and a raw environment for inline SVG.
+The \autodoc:package{svgx} package provides \autodoc:command{\svgx[src=<file>]} and a raw environment for inline SVG.
 
-The optional \autodoc:parameter{width} and \autodoc:parameter{height} set the
-display size; one preserves the aspect ratio, while both may stretch the image.
+The optional \autodoc:parameter{width} and \autodoc:parameter{height} set the display size; one preserves the aspect ratio, while both may stretch the image.
 
-The optional \autodoc:parameter{density} controls SVG interpretation and defaults
-to 96 pixels per inch. Images are converted to vector PDF in memory by default;
-\autodoc:parameter{resolution} instead rasterizes them to PNG at the given DPI.
+The optional \autodoc:parameter{density=<ppi>} controls SVG interpretation and defaults to 96 (pixels per inch).
 
-Relative images referenced by an SVG file are
-resolved relative to that file; raw SVG uses the working directory.
+Images are converted to vector PDF in memory by default; \autodoc:parameter{resolution=<dpi>} instead rasterizes them to PNG at the given DPI.
+For raster output, \autodoc:setting{svg.antialiasing} controls shape and text antialiasing and defaults to true.
+The \autodoc:parameter{antialiasing} option overrides the setting.
+Note that an SVG’s own \code{shape-rendering} or \code{text-rendering} can override either.
+
+Relative images referenced by an SVG file are resolved relative to that file; raw SVG uses the working directory.
 \end{document}
 ]]
 

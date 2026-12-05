@@ -19,9 +19,12 @@
 // Features:
 //  - size(svg, density, base_dir): intrinsic width and height in points.
 //  - to_pdf(svg, density, base_dir): PDF data as a binary Lua string.
-//  - to_png(svg, width, height, dpi, density, base_dir): PNG data as a binary Lua string.
+//  - to_png(svg, width, height, dpi, density, base_dir, options): PNG data as a binary Lua string.
 //    Width and height are in points. Either may be nil to preserve aspect ratio;
 //    if both are nil, the intrinsic size is used. DPI is required.
+//    When present, the options table may contain:
+//     - antialiasing: boolean (default: true): controls shape and text antialiasing.
+//       SVG rendering hints can override it.
 //
 // SVG density is optional and defaults to 96: CSS defines 1 px as 1/96 inch, which
 // is 0.75 pt. Physical units such as mm should retain their physical size.
@@ -72,6 +75,7 @@ fn parse_svg(
     svg_data: &mlua::String,
     density: Option<f64>,
     base_dir: Option<String>,
+    antialiasing: bool,
 ) -> LuaResult<(usvg::Tree, f64)> {
     let density = positive_number(density.unwrap_or(DEFAULT_DENSITY), "SVG density")?;
     let dpi = density as f32;
@@ -82,6 +86,16 @@ fn parse_svg(
         dpi,
         resources_dir: base_dir.map(PathBuf::from),
         fontdb: get_font_db(),
+        shape_rendering: if antialiasing {
+            usvg::ShapeRendering::default()
+        } else {
+            usvg::ShapeRendering::CrispEdges
+        },
+        text_rendering: if antialiasing {
+            usvg::TextRendering::default()
+        } else {
+            usvg::TextRendering::OptimizeSpeed
+        },
         ..usvg::Options::default()
     };
     let tree = usvg::Tree::from_data(&svg_data.as_bytes(), &options)
@@ -101,7 +115,7 @@ fn svg_size(
     _: &Lua,
     (svg_data, density, base_dir): (mlua::String, Option<f64>, Option<String>),
 ) -> LuaResult<(f64, f64)> {
-    let (tree, density) = parse_svg(&svg_data, density, base_dir)?;
+    let (tree, density) = parse_svg(&svg_data, density, base_dir, true)?;
     Ok(size_in_points(&tree, density))
 }
 
@@ -109,7 +123,7 @@ fn svg_to_pdf(
     lua: &Lua,
     (svg_data, density, base_dir): (mlua::String, Option<f64>, Option<String>),
 ) -> LuaResult<mlua::String> {
-    let (tree, density) = parse_svg(&svg_data, density, base_dir)?;
+    let (tree, density) = parse_svg(&svg_data, density, base_dir, true)?;
     let (width, height) = size_in_points(&tree, density);
     let pdf_size = Size::from_wh(width as f32, height as f32)
         .ok_or_else(|| LuaError::RuntimeError("Invalid SVG dimensions".into()))?;
@@ -131,13 +145,14 @@ fn svg_to_pdf(
 
 fn svg_to_png(
     lua: &Lua,
-    (svg_data, width, height, dpi, density, base_dir): (
+    (svg_data, width, height, dpi, density, base_dir, options): (
         mlua::String,
         Option<f64>,
         Option<f64>,
         f64,
         Option<f64>,
         Option<String>,
+        Option<LuaTable>,
     ),
 ) -> LuaResult<mlua::String> {
     let dpi = positive_number(dpi, "Raster DPI")?;
@@ -148,7 +163,15 @@ fn svg_to_png(
         .map(|value| positive_number(value, "Height"))
         .transpose()?;
 
-    let (tree, density) = parse_svg(&svg_data, density, base_dir)?;
+    let antialiasing = match options {
+        Some(options) => match options.get::<LuaValue>("antialiasing")? {
+            LuaValue::Nil => true,
+            LuaValue::Boolean(value) => value,
+            _ => return Err(LuaError::RuntimeError("antialiasing must be a boolean".into())),
+        },
+        None => true,
+    };
+    let (tree, density) = parse_svg(&svg_data, density, base_dir, antialiasing)?;
     let (natural_width, natural_height) = size_in_points(&tree, density);
     let (width, height) = match (width, height) {
         (Some(width), Some(height)) => (width, height),
