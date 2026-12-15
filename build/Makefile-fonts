@@ -112,9 +112,9 @@ DOCSFONTFILES += Garamontio-SemiBold.ttf Garamontio-SemiBoldItalic.ttf
 DOCSFONTFILES += Garamontio-Bold.ttf Garamontio-BoldItalic.ttf
 DOCSFONTFILES += Garamontio-ExtraBold.ttf Garamontio-ExtraBoldItalic.ttf
 
-.sources/Garamontio-%.zip: | .sources
+.sources/Garamontio.zip: | .sources
 	curl -fsSL https://codeberg.org/m-casanova/Garamontio/releases/download/v1.337/garamontio_ttf.zip -o $@
-.fonts/Garamontio%: .sources/Garamontio-%.zip | .fonts
+.fonts/Garamontio%: .sources/Garamontio.zip | .fonts
 	bsdtar -x -f $< -C $(dir $@) $(notdir $@)
 	touch $@
 
@@ -139,14 +139,14 @@ DOCSFONTFILES += Amiri-Regular.ttf Amiri-Italic.ttf Amiri-Bold.ttf Amiri-BoldIta
 	touch $@
 
 # -- Luciole (accessible text fonts and math font)
-DOCSFONTFILES += Luciole-Regular.ttf Luciole-Regular-Italic.ttf
-DOCSFONTFILES += Luciole-Bold.ttf Luciole-Bold-Italic.ttf
+DOCSFONTFILES += Luciole-Regular.ttf Luciole-Italic.ttf
+DOCSFONTFILES += Luciole-Bold.ttf Luciole-BoldItalic.ttf
 DOCSFONTFILES += Luciole-Math.otf
 
 .sources/Luciole.zip: | .sources
 	curl -fsSL https://www.luciole-vision.com/fonts/Luciole.zip -o $@
 .fonts/Luciole-%.ttf: .sources/Luciole.zip | .fonts
-	bsdtar -x -f $< -C $(dir $@) --strip-components 1 Luciole/$(notdir $@)
+	bsdtar -x -f $< -C $(dir $@) $(notdir $@)
 	touch $@
 
 .sources/Luciole-Math.zip: | .sources
@@ -154,5 +154,21 @@ DOCSFONTFILES += Luciole-Math.otf
 .fonts/Luciole-Math.otf: .sources/Luciole-Math.zip | .fonts
 	bsdtar -x -f $< -C $(dir $@) --strip-components 1 Luciole-Math/$(notdir $@)
 	touch $@
+
+# -- Twemoji (COLRv0 emoji font)
+#    Twitter, Inc. + Justine De Caires fork
+#    Font binary compiled by iebb/emojifonts.
+DOCSFONTFILES += twemoji-colrv0.ttf
+
+.fonts/twemoji-colrv0.ttf: | .fonts
+	curl -fsSL https://github.com/iebb/emojifonts/releases/download/2026.12/twemoji-colrv0.ttf -o $@
+
+# -- OpenMoji (COLRv0 emoji font)
+#    HfG Schwäbisch Gmünd / OpenMoji project
+#    Font binary compiled by iebb/emojifonts.
+DOCSFONTFILES += openmoji-colrv0.ttf
+
+.fonts/openmoji-colrv0.ttf: | .fonts
+	curl -fsSL https://github.com/iebb/emojifonts/releases/download/2026.12/openmoji-colrv0.ttf -o $@
 
 allfonts: $(addprefix .fonts/,$(DOCSFONTFILES))
