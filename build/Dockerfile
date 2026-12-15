@@ -202,7 +202,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && luarocks list
 
 # Resilient packages and classes for SILE
-RUN luarocks install resilient.sile 4.2.0 && luarocks list
+RUN luarocks install resilient.sile 4.3.0 && luarocks list
 
 # Updated SILE components from the missile submodule.
 COPY ./missile ./missile

@@ -132,6 +132,8 @@ Installed with LuaRocks, license as declared in each rock's metadata.
 | Chomsky | Fredrick R. Brennan | SIL OFL 1.1 | Gothic |
 | KJV1611 | Fredrick R. Brennan | SIL OFL 1.1 | Blackletter |
 | DS Zierschrift | Dieter Steffmann | Free (*) | Ornamental blackletter |
+| Twemoji (jdecked) | Twitter, Inc. and other contributors; Justine De Caires (jdecked  fork)| CC-BY 4.0 | Emoji (COLRv0 color font) |
+| OpenMoji Color | HfG Schwäbisch Gmünd (OpenMoji project) | CC-BY-SA 4.0 | Emoji (COLRv0 color font) |
 
 
 (*) "Free" refers to the author's statement on 1001Fonts, dated 2015-01-21:

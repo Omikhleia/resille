@@ -122,13 +122,19 @@ local function drawSVG (svgdata, options, src)
          height = height,
          depth = 0,
          outputYourself = function (node, typesetter)
-            SILE.outputter:drawReferencedImage(
-               key,
-               typesetter.frame.state.cursorX,
-               typesetter.frame.state.cursorY - node.height,
-               node.width,
-               node.height
-            )
+            local outputMethod = SILE.outputter.drawReferencedImage
+            if outputMethod then
+               local x = typesetter.frame.state.cursorX
+               local y = typesetter.frame.state.cursorY - node.height
+               outputMethod(
+                  SILE.outputter,
+                  key,
+                  x,
+                  y,
+                  node.width,
+                  node.height
+               )
+            end
             typesetter.frame:advanceWritingDirection(node.width)
          end,
       })
@@ -138,32 +144,35 @@ local function drawSVG (svgdata, options, src)
    local data
    local method
    if resolution then
-      data = converter.to_png(svgdata, width, height, resolution, density, baseDir, {
-         antialiasing = antialiasing,
-         flatten = flatten,
-         grayscale = grayscale,
-      })
       method = "drawPNGFromMemory"
+      data = SILE.outputter[method]
+         and converter.to_png(svgdata, width, height, resolution, density, baseDir, {
+            antialiasing = antialiasing,
+            flatten = flatten,
+            grayscale = grayscale,
+      })
    else
-      data = converter.to_pdf(svgdata, density, baseDir)
       method = "drawPDFFromMemory"
+      data = SILE.outputter[method] and converter.to_pdf(svgdata, density, baseDir)
    end
    SILE.typesetter:pushHbox({
       width = width,
       height = height,
       depth = 0,
       outputYourself = function (node, typesetter)
-         local x = typesetter.frame.state.cursorX
-         local y = typesetter.frame.state.cursorY - node.height
-         SILE.outputter[method](
-            SILE.outputter,
-            data,
-            x,
-            y,
-            node.width,
-            node.height,
-            key
-         )
+         if data then
+            local x = typesetter.frame.state.cursorX
+            local y = typesetter.frame.state.cursorY - node.height
+            SILE.outputter[method](
+               SILE.outputter,
+               data,
+               x,
+               y,
+               node.width,
+               node.height,
+               key
+            )
+         end
          typesetter.frame:advanceWritingDirection(node.width)
       end,
    })

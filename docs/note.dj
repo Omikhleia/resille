@@ -9,7 +9,7 @@ It is for anyone who wants to typeset documents or books with a ready-to-use env
 
 Packaging all of this for every host system and Linux distribution is difficult, so a container is used instead. The only prerequisite is Docker or a compatible container runtime.
 
-## Running a released version
+## Running a released version 🏁{custom-style=Emoji}
 
 Tagged versions are published on the GitHub Container Registry.
 Pull the image:
@@ -36,7 +36,7 @@ And use it, from the directory containing your document, as follows:
 resille book/book.silm
 ```
 
-## Building local image(s)
+## Building local image(s) 🛠️{custom-style=Emoji}
 
 From the repository root:
 
