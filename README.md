@@ -8,7 +8,7 @@ This is _résille_ (pronounced /ʁe.zij/), a Docker-based digital typesetting sy
 
 It bundles the [SILE typesetting system](https://sile-typesetter.org/), the [_re·sil·ient_](https://github.com/Omikhleia/resilient.sile) collection of modules for advanced document and book production, the tools they rely on, additional components, and a curated set of fonts.
 
-It is for anyone who wants to typeset documents or books with a ready-to-use environment for high-quality typesetting, without needing to install anything on the host system.
+It is for anyone who wants to typeset documents or books with a ready-to-use environment for high-quality typesetting, [without needing to install anything on the host system](RATIONALE.md).
 
 Packaging all of this for every host system and Linux distribution is difficult, so a container is used instead. The only prerequisite is Docker or a compatible container runtime.
 
@@ -16,14 +16,12 @@ Packaging all of this for every host system and Linux distribution is difficult,
 
 _Résille_ is not SILE. It builds on SILE 0.15.13 and extends it with additional components and tools.
 
-It generates PDF 1.7 documents, and can import PDF files up to that version too (SILE 0.15.13 alone is limited to PDF 1.5).
-
 In the (La)TeX ecosystem, TeX Live is a widely used, cross-platform distribution of TeX programs, macro packages, and fonts.
 
 _Résille_ aims to play a similar role: it provides a complete, ready-to-use environment for high-quality typesetting, delivered as a container rather than installed on the host system, and based on SILE rather than TeX.
 This keeps its tools, fonts, and configurations separate from those on your host, avoiding version conflicts.
 
-## Running a released version
+## Running a released version (recommended)
 
 Tagged versions are published on the GitHub Container Registry. Pull the image:
 
@@ -31,7 +29,7 @@ Tagged versions are published on the GitHub Container Registry. Pull the image:
 docker pull ghcr.io/omikhleia/resille:latest
 ```
 
-Replace `latest` with a specific version to pin it.
+Replace `latest` with a specific version to pin it, for reproducible document builds.
 
 Then define an alias...
 
@@ -45,7 +43,9 @@ And use it, from the directory containing your document, as follows:
 resille book/book.silm
 ```
 
-## Building local image(s)
+## Building your own local image(s)
+
+If you want to build your own local image instead of using the released version, follow these steps.
 
 Clone the repository:
 
@@ -100,7 +100,7 @@ A small sample document, generated with the image itself, is attached as a PDF t
 
 _Résille_ is French for a fine net, as in a hairnet, fishnet stockings or the lead lattice of a stained-glass window.
 
-It's also a pun on SILE, which it wraps up and holds together with everything else you need to typeset a book.
+It’s also a pun on SILE, which it wraps up and holds together with everything else you need to typeset a book.
 
 ## Licensing
 
