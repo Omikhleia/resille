@@ -1,3 +1,16 @@
+--- PDF outputter for SILE and The Résille Distribution.
+--
+-- License: MIT.
+-- Copyright (c) The SILE Organization / Simon Cozens et al. (original version)
+--
+-- License: MIT.
+-- Copyright (c) 2026 Omikhkeia / Didier Willis (this replacement version)
+--
+-- Note that the **imagehelper** and **justenoughlibtexpdf** (and associated dependencies)
+-- are licensed under GPL-3.0-only.
+-- Distributing them together subjects the combined application to GPL-3.0-only terms.
+--
+
 local base = require("outputters.base")
 local pdf = require("justenoughlibtexpdf")
 local imagehelper = require("imagehelper")
@@ -186,6 +199,13 @@ function outputter:_drawColorLayers (item, options, font)
       return
    end
 
+    -- Before drawing the COLRv0 layers for this item:
+   -- Convert the item text to UTF-16BE hex and start an ActualText span
+    --  print("BDC("..#colorLayers..")")
+
+   local ustr = SU.utf8_to_utf16be_hexencoded(item.text)
+   pdf.add_content("/Span << /ActualText <" .. ustr .. "> >> BDC")
+
    SU.debug("color-fonts", "Glyph", gid, item.text, "has", #colorLayers, "layers")
    for i = 1, #colorLayers do
       local layer = colorLayers[i]
@@ -218,6 +238,9 @@ function outputter:_drawColorLayers (item, options, font)
          end
       end
    end
+   -- End the ActualText span for this layer
+   pdf.add_content("EMC")
+  -- print("EMC")
 end
 
 function outputter:drawHbox (value, width)

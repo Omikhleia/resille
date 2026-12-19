@@ -1,3 +1,12 @@
+--- Folio package for SILE and The Résille Distribution.
+--
+-- License: MIT.
+-- Copyright (c) The SILE Organization / Simon Cozens et al. (original version)
+--
+-- License: MIT.
+-- Copyright (c) 2026 Omikhkeia / Didier Willis (this replacement version)
+--
+
 local base = require("packages.base")
 
 local package = pl.class(base)

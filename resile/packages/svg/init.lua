@@ -1,3 +1,16 @@
+--- SVG package for SILE and The Résille Distribution.
+--
+-- License: MIT.
+-- Copyright (c) The SILE Organization / Simon Cozens et al. (original version)
+--
+-- License: MIT.
+-- Copyright (c) 2026 Omikhkeia / Didier Willis (this replacement version)
+--
+-- Uses the **svgx** package for enhanced SVG support, when available and enabled.
+-- Note that the **svgx** package and suport library are licensed under GPL-3.0-only.
+-- Distributing them together subjects the combined application to GPL-3.0-only terms.
+--
+
 local base = require("packages.base")
 
 local package = pl.class(base)

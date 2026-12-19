@@ -26,8 +26,8 @@
 // Features:
 //  - Bounding box and resolution in DPI
 //    Bounding box is returned in points (1/72 inch)
-//    Resolution is return as nil for PDF and defaulted to 72 DPI for raster images if not available
-//  - number of pages
+//    Resolution is returned as nil for PDF and defaulted to 72 DPI for raster images if not available.
+//  - Number of pages
 //    For PDF, this is the actual number of pages.
 //    For other formats, this is always 1.
 //
