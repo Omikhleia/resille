@@ -199,12 +199,11 @@ function outputter:_drawColorLayers (item, options, font)
       return
    end
 
-    -- Before drawing the COLRv0 layers for this item:
+   -- Before drawing the COLRv0 layers for this item:
    -- Convert the item text to UTF-16BE hex and start an ActualText span
-    --  print("BDC("..#colorLayers..")")
-
-   local ustr = SU.utf8_to_utf16be_hexencoded(item.text)
-   pdf.add_content("/Span << /ActualText <" .. ustr .. "> >> BDC")
+   -- Seems to work but not well supported by evince, so we disable it for now.
+   --local ustr = SU.utf8_to_utf16be_hexencoded(item.text)
+   --pdf.add_content("/Span << /ActualText <" .. ustr .. "> >> BDC")
 
    SU.debug("color-fonts", "Glyph", gid, item.text, "has", #colorLayers, "layers")
    for i = 1, #colorLayers do
@@ -239,8 +238,7 @@ function outputter:_drawColorLayers (item, options, font)
       end
    end
    -- End the ActualText span for this layer
-   pdf.add_content("EMC")
-  -- print("EMC")
+   --pdf.add_content("EMC")
 end
 
 function outputter:drawHbox (value, width)

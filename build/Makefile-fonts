@@ -157,11 +157,18 @@ DOCSFONTFILES += Luciole-Math.otf
 
 # -- Twemoji (COLRv0 emoji font)
 #    Twitter, Inc. + Justine De Caires fork
-#    Font binary compiled by iebb/emojifonts.
-DOCSFONTFILES += twemoji-colrv0.ttf
+#    Font binary compiled by iebb/emojifonts /!\ BROKEN BUILDS WITH POSITIONING ISSUES
+#DOCSFONTFILES += twemoji-colrv0.ttf
+#
+#.fonts/twemoji-colrv0.ttf: | .fonts
+#	curl -fsSL https://github.com/iebb/emojifonts/releases/download/2026.12/twemoji-colrv0.ttf -o $@
+#
+#     Fonts from Emoji-COLRv0 project
+#     Older, but working correctly.
+DOCSFONTFILES += TwemojiCOLRv0.ttf
 
-.fonts/twemoji-colrv0.ttf: | .fonts
-	curl -fsSL https://github.com/iebb/emojifonts/releases/download/2026.12/twemoji-colrv0.ttf -o $@
+.fonts/TwemojiCOLRv0.ttf: | .fonts
+	curl -fsSL https://github.com/Emoji-COLRv0/Emoji-COLRv0/releases/download/vNov22/TwemojiCOLRv0.ttf -o $@
 
 # -- OpenMoji (COLRv0 emoji font)
 #    HfG Schwäbisch Gmünd / OpenMoji project
