@@ -18,7 +18,7 @@ Pull the image:
 docker pull ghcr.io/omikhleia/resille:latest
 ```
 
-Replace `latest` with a specific version to pin it.
+Replace `latest` with a specific version to pin it, for reproducible document builds.
 Then define an alias...
 
 ```bash
@@ -36,9 +36,29 @@ And use it, from the directory containing your document, as follows:
 resille book/book.silm
 ```
 
-## Building local image(s) 🛠️{custom-style=Emoji}
+## Building your own local image(s) 🛠️{custom-style=Emoji}
 
-From the repository root:
+If you want to build your own local image instead of using the released version, follow these steps.
+
+First, clone the repository.
+
+```bash
+git clone https://github.com/Omikhleia/resille.git
+```
+
+Move into the cloned repository.
+
+```bash
+cd resille
+```
+
+Initialize the SILE submodule from the repository root.
+
+```bash
+git submodule update --init missile/sile
+```
+
+Then, build the image from the repository root:
 
  - For the default image (redistributable fonts only)
 
@@ -55,7 +75,7 @@ From the repository root:
                 -t resille:nonfree .
    ```
 
-If downloads fail during the build (DNS, VPN or proxy issues), add `--network=host` to either command.
+If downloads fail during the build (DNS, VPN or proxy issues), add the `--network=host` option to either command.
 
 That is:
 
@@ -76,24 +96,24 @@ That is:
                 -t resille:nonfree .
    ```
 
-## About the name
+Docker reuses cached layers on rebuilds.
+To force a complete rebuild, add the `--no-cache` option.
+This downloads everything again, including all fonts.
+
+## About the name 🏷️{custom-style=Emoji}
 
 _Résille_ is French for a fine net, as in a hairnet, fishnet stockings or the lead lattice of a stained-glass window.
 
 It's also a pun on SILE, which it wraps up and holds together with everything else you need to typeset a book.
 
-## Licensing
+## Licensing ✏️{custom-style=Emoji}
 
-The build files (Dockerfile, Makefiles, scripts) and all code of this repository are licensed under the GNU General Public License v3.0.
+The build files (Dockerfile, Makefiles, scripts) are licensed under the GNU General Public License v3.0.
 
-The image bundles third-party software and fonts, each under its own license. The inventory is provided in the repository.
+Source code is covered by various licenses, as specified in the individual files and folders.
 
-The default image contains only redistributable fonts. An image built with `NONFREE_FONTS=true` includes fonts that are not redistributable, so it is for personal use only and must not be published.
+The image bundles third-party software and fonts, each under its own license.
+The detailed inventory is provided in the repository.
 
-{.unnumbered .notoc}
-# Content
-
-:_TOC_:
-
-{.pendant}
----
+The default image contains only redistributable fonts.
+An image built with `NONFREE_FONTS=true` includes fonts that are not redistributable, so it is for personal use only and must not be published.

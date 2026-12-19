@@ -1,0 +1,5 @@
+_Résille_ (pronounced /ʁe.zij/) is a digital typesetting system, distributed as a container image.
+
+It is for anyone who wants to typeset documents or books with a ready-to-use environment for high-quality typesetting, without needing to install anything on the host system.
+
+[![](images/resille-banner.png){width="99%"}]{custom-style="center"}

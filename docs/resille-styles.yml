@@ -4,7 +4,7 @@
 Emoji:
   style:
     font:
-      family: Twemoji COLRv0
+      family: "Twemoji COLRv0"
 
 blockquote:
   style:
@@ -354,10 +354,12 @@ footnote-reference-symbol:
 header-base:
   style:
     font:
+      features: "+smcp"
       size: "0.9em"
     paragraph:
       after:
         indent: false
+      align: "center"
       before:
         indent: false
 
@@ -368,10 +370,6 @@ header-even:
 header-odd:
   inherit: "header-base"
   style:
-    font:
-      style: "italic"
-    paragraph:
-      align: "right"
 
 highlight-addition:
   style:
