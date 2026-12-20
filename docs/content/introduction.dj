@@ -117,3 +117,66 @@ The detailed inventory is provided in the repository.
 
 The default image contains only redistributable fonts.
 An image built with `NONFREE_FONTS=true` includes fonts that are not redistributable, so it is for personal use only and must not be published.
+
+_Note_: Generating PDFs using _résille_ puts zero license restrictions on the output documents themselves — your PDFs belong entirely to you (subject only to the individual licenses of any fonts embedded in the PDF).
+
+## Compatibility with vanilla SILE 🪲{custom-style=Emoji}
+
+_Résille_ and _re·sil·ient_ are designed to work together as a coherent typesetting environment, rather than as a thin extension layer on top of standard SILE.
+
+Together, they replace core SILE classes and packages, and include additional patches, extensions and features not yet available upstream.
+Consequently, compatibility with vanilla SILE is not always guaranteed.
+
+Hence, _résille_ should be considered its own target environment, with compatibility and testing scoped to it rather than to vanilla SILE.
+
+When encountering an issue, it is worth checking whether it also occurs with an unmodified upstream SILE installation.
+If so, consider reporting it to the upstream SILE project, so that fixes and improvements can benefit the wider community.
+Issues specific to _résille_ or _re·sil·ient_ should be reported in their respective repositories.
+
+
+{.pagebreak .none}
+---
+
+:::
+{.dot render=true width="80%"}
+```
+digraph Resille {
+  graph [
+      rankdir=LR,
+      compound=true,
+      nodesep=0.4,
+      ranksep=0.6
+  ];
+
+  node [shape=box, style="rounded,filled"];
+  edge [arrowhead=none];
+
+  subgraph cluster_container {
+    label="container";
+    style="rounded,dashed";
+    color="#777777";
+
+    subgraph cluster_resille {
+      label="résille components";
+      style="rounded";
+      color="#4b83ad";
+
+      missile [label="missile\nCustom SILE branch", fillcolor="#d9eaf7"];
+      resile [label="resile\nCore SILE overrides", fillcolor="#d9eaf7"];
+      fusile [label="fusile\nAdditional extensions", fillcolor="#d9eaf7"];
+      textile [label="textile\nEnhanced PDF support", fillcolor="#d9eaf7"];
+    }
+    
+    fonts [label="Curated set of fonts", fillcolor="#eee4d5"];
+    tools [label="Tools & utilities", fillcolor="#eee4d5"];
+    resilient [label="resilient.sile\nClasses & packages", fillcolor="#d9eaf7"];
+
+    sile [label="SILE v0.15.13", shape=box, fillcolor="#eeeeee"];
+    sile -> missile [
+      style=dashed,
+    ];
+  }
+}
+```
+:::
+^ The _résille_ architecture at a glance.

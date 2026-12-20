@@ -16,10 +16,23 @@ Packaging all of this for every host system and Linux distribution is difficult,
 
 _Résille_ is not SILE. It builds on SILE 0.15.13 and extends it with additional components and tools.
 
+### A self-contained distribution
+
 In the (La)TeX ecosystem, TeX Live is a widely used, cross-platform distribution of TeX programs, macro packages, and fonts.
 
 _Résille_ aims to play a similar role: it provides a complete, ready-to-use environment for high-quality typesetting, delivered as a container rather than installed on the host system, and based on SILE rather than TeX.
+
 This keeps its tools, fonts, and configurations separate from those on your host, avoiding version conflicts.
+
+### Compatibility with vanilla SILE
+
+_Résille_ and _re·sil·ient_ are designed to work together as a coherent typesetting environment, rather than as a thin extension layer on top of standard SILE.
+
+Together, they replace core SILE classes and packages, and include additional patches, extensions and features not yet available upstream. Consequently, compatibility with vanilla SILE is not always guaranteed.
+
+Hence, _résille_ should be considered its own target environment, with compatibility and testing scoped to it rather than to vanilla SILE.
+
+When encountering an issue, it is worth checking whether it also occurs with an unmodified upstream SILE installation. If so, consider reporting it to the upstream SILE project, so that fixes and improvements can benefit the wider community. Issues specific to _résille_ or _re·sil·ient_ should be reported in their respective repositories.
 
 ## Running a released version (recommended)
 

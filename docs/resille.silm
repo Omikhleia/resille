@@ -27,6 +27,7 @@ book:
       template: cover
     back:
       content: content/backcover.dj
+      content-background: white
 sile:
   options:
     papersize: 6in x 9in
