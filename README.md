@@ -125,4 +125,6 @@ The image bundles third-party software and fonts, each under its own license. A 
 
 The default image contains only redistributable fonts. An image built with `NONFREE_FONTS=true` includes fonts that are not redistributable, so it is for personal use only and must not be published.
 
+_Note_: Generating PDFs using _résille_ puts zero license restrictions on the output documents themselves — your PDFs belong entirely to you (subject only to the individual licenses of any fonts embedded in the PDF).
+
 ![résille logo](docs/images/resille-banner.png)
