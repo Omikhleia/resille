@@ -15,3 +15,5 @@ The name is obviously a play on SILE.
     - Note that the **svgx** package and suport library are licensed under GPL-3.0-only. Distributing them together subjects the combined application to GPL-3.0-only terms.
  - Package **folio** replacement / override (licensed under MIT)
     - Support for page labels in the PDF output.
+ - Class **base** replacement / override (licensed under MIT)
+    - Add option to enabling CropBox in the PDF output.
