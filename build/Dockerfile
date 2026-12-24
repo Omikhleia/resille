@@ -106,6 +106,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libjpeg-dev \
         libopenjp2-7-dev \
         zlib1g-dev \
+        libicu-dev \
  && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /src
@@ -140,6 +141,15 @@ RUN cc -std=gnu11 -fPIC -shared $(pkg-config --cflags luajit) \
         lua/justenoughlibtexpdf.c \
         -L/usr/local/lib -Wl,-rpath,/usr/local/lib -ltexpdf \
         -o justenoughlibtexpdf.so
+
+WORKDIR /src/icu
+COPY ./fusile/icu/bcp47icu.c ./
+RUN cc -std=gnu11 -fPIC -shared $(pkg-config --cflags luajit icu-uc icu-i18n) \
+        -I/usr/local/include -I. \
+        bcp47icu.c \
+        -L/usr/local/lib -Wl,-rpath,/usr/local/lib \
+        $(pkg-config --libs icu-uc icu-i18n) \
+        -o bcp47icu.so
 
 # ---------- BUILD RUST LUA MODULES ----------
 FROM ubuntu-base AS rust
@@ -240,6 +250,7 @@ COPY --from=cpp /src/imagehelper.so /usr/local/lib/lua/5.1/imagehelper.so
 # Copy the installed libraries and SILE's LuaJIT binding from the C/C++ build stage.
 COPY --from=cpp /usr/local/lib/libtexpdf.so.0* /usr/local/lib/
 COPY --from=cpp /src/libtexpdf/justenoughlibtexpdf.so /usr/lib/x86_64-linux-gnu/sile/justenoughlibtexpdf.so
+COPY --from=cpp /src/icu/bcp47icu.so /usr/lib/x86_64-linux-gnu/sile/bcp47icu.so
 
 # Copy the SVG converter from the Rust build stage.
 COPY --from=rust /src/svgconverter/target/release/libsvgconverter.so /usr/local/lib/lua/5.1/svgconverter.so
