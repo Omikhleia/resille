@@ -19,7 +19,6 @@ description = {
 build = {
   type = "builtin",
   modules = {
-    ["sile.classes.base"] = "missile/sile/classes/base.lua",
     ["sile.core.font"] = "missile/sile/core/font.lua",
     ["sile.core.frame"] = "missile/sile/core/frame.lua",
     ["sile.core.opentype-parser"] = "missile/sile/core/opentype-parser.lua",

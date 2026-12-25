@@ -17,7 +17,6 @@ Paths below are relative to the SILE submodule.
 
 | Lua file | Changes since v0.15.13 |
 |---|---|
-| `classes/base.lua` | Fix typos in comments and a warning. |
 | `core/font.lua` | Use `ex` and `cap` measurements for font adjustment; change the default font to Gentium Book. Remove broken color-fonts package and hooks. Add palette option to the font command. |
 | `core/frame.lua` | Fix a typo in a comment. |
 | `core/opentype-parser.lua` | Parse more fields and versions of the OpenType OS/2 table, including x-height and cap-height metrics. Avoid mutating objects in OpenType COLR/CPAL table parsing. |

@@ -17,3 +17,8 @@ The name is obviously a play on SILE.
  - Image helpers
    - Core functionality provided by the **imagehelper** Lua-C module (licensed under GPL-3.0-only).
    - Bounding box and resolution retrieval for various image formats.
+
+ - BCP 47 language tag parsing
+   - Core functionality provided by the **bcp47icu** Lua-C module (licensed under GPL-3.0-only).
+   - Exposed through the **sile.core.utilities.bcp47** module.
+   - Parsing of BCP 47 language tags and extraction of language, script, region, and variant subtags.
