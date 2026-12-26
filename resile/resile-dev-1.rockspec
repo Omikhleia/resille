@@ -23,5 +23,7 @@ build = {
     ["sile.packages.svg"] = "resile/packages/svg/init.lua",
     ["sile.classes.base"] = "resile/classes/base.lua",
     ["sile.core.languages"] = "resile/core/languages.lua",
+    ["sile.core.font"] = "resile/core/font.lua",
+    ["sile.shapers.harfbuzz"] = "resile/shapers/harfbuzz.lua",
   },
 }
