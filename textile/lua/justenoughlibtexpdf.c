@@ -43,7 +43,7 @@ double precision = 65536.0;
     return 0; \
   }
 
-int je_pdf_init (lua_State *L) {
+static int je_pdf_init (lua_State *L) {
   pdf_rect mediabox;
   struct pdf_setting settings = { 0 };
   static const unsigned char id1[16] = { 0 };
@@ -84,19 +84,19 @@ int je_pdf_init (lua_State *L) {
   return 0;
 }
 
-int je_pdf_endpage(lua_State *L) {
+static int je_pdf_endpage(lua_State *L) {
   ASSERT_PDF_OPENED(p);
   texpdf_doc_end_page();
   return 0;
 };
 
-int je_pdf_beginpage(lua_State *L) {
+static int je_pdf_beginpage(lua_State *L) {
   ASSERT_PDF_OPENED(p);
   texpdf_doc_begin_page(1,0,height);
   return 0;
 }
 
-int je_pdf_changepagesize(lua_State *L) {
+static int je_pdf_changepagesize(lua_State *L) {
   pdf_rect mediabox;
 
   double pageno = luaL_checknumber(L, 1);
@@ -111,7 +111,7 @@ int je_pdf_changepagesize(lua_State *L) {
   return 0;
 }
 
-int je_pdf_finish(lua_State *L) {
+static int je_pdf_finish(lua_State *L) {
   ASSERT_PDF_OPENED(p);
   texpdf_close_document();
   texpdf_close_fontmaps();
@@ -119,7 +119,7 @@ int je_pdf_finish(lua_State *L) {
   return 0;
 }
 
-int je_pdf_loadfont(lua_State *L) {
+static int je_pdf_loadfont(lua_State *L) {
   const char * filename;
   int index = 0;
   double ptsize;
@@ -181,13 +181,13 @@ int je_pdf_loadfont(lua_State *L) {
   return 1;
 }
 
-int je_pdf_setdirmode(lua_State *L) {
+static int je_pdf_setdirmode(lua_State *L) {
   int layout_dir = luaL_checkinteger(L,1);
   texpdf_dev_set_dirmode(layout_dir);
   return 0;
 }
 
-int je_pdf_setstring(lua_State *L) {
+static int je_pdf_setstring(lua_State *L) {
   double x = luaL_checknumber(L, 1);
   double y = luaL_checknumber(L, 2);
   const unsigned char* s = (const unsigned char *) luaL_checkstring(L, 3);
@@ -212,7 +212,7 @@ int je_pdf_setstring(lua_State *L) {
   return 0;
 }
 
-int je_pdf_setrule(lua_State *L) {
+static int je_pdf_setrule(lua_State *L) {
   double x = luaL_checknumber(L, 1);
   double y = luaL_checknumber(L, 2);
   double w = luaL_checknumber(L, 3);
@@ -224,7 +224,7 @@ int je_pdf_setrule(lua_State *L) {
 
 /* Colors */
 
-int je_pdf_colorpush_rgb(lua_State *L) {
+static int je_pdf_colorpush_rgb(lua_State *L) {
   double r = luaL_checknumber(L, 1);
   double g = luaL_checknumber(L, 2);
   double b = luaL_checknumber(L, 3);
@@ -236,7 +236,7 @@ int je_pdf_colorpush_rgb(lua_State *L) {
   return 0;
     }
 
-int je_pdf_colorpush_cmyk(lua_State *L) {
+static int je_pdf_colorpush_cmyk(lua_State *L) {
   double c = luaL_checknumber(L, 1);
   double m = luaL_checknumber(L, 2);
   double y = luaL_checknumber(L, 3);
@@ -250,7 +250,7 @@ int je_pdf_colorpush_cmyk(lua_State *L) {
   return 0;
     }
 
-int je_pdf_colorpush_gray(lua_State *L) {
+static int je_pdf_colorpush_gray(lua_State *L) {
   double l = luaL_checknumber(L, 1);
   pdf_color color;
 
@@ -261,7 +261,7 @@ int je_pdf_colorpush_gray(lua_State *L) {
   return 0;
     }
 
-int je_pdf_setcolor_rgb(lua_State *L) {
+static int je_pdf_setcolor_rgb(lua_State *L) {
   double r = luaL_checknumber(L, 1);
   double g = luaL_checknumber(L, 2);
   double b = luaL_checknumber(L, 3);
@@ -274,7 +274,7 @@ int je_pdf_setcolor_rgb(lua_State *L) {
   return 0;
 }
 
-int je_pdf_setcolor_cmyk(lua_State *L) {
+static int je_pdf_setcolor_cmyk(lua_State *L) {
   double c = luaL_checknumber(L, 1);
   double m = luaL_checknumber(L, 2);
   double y = luaL_checknumber(L, 3);
@@ -288,7 +288,7 @@ int je_pdf_setcolor_cmyk(lua_State *L) {
   return 0;
 }
 
-int je_pdf_setcolor_gray(lua_State *L) {
+static int je_pdf_setcolor_gray(lua_State *L) {
   double l = luaL_checknumber(L, 1);
   pdf_color color;
 
@@ -299,7 +299,7 @@ int je_pdf_setcolor_gray(lua_State *L) {
   return 0;
 }
 
-int je_pdf_colorpop(lua_State *L) {
+static int je_pdf_colorpop(lua_State *L) {
   ASSERT_PDF_OPENED(p);
   texpdf_color_pop();
   return 0;
@@ -307,7 +307,7 @@ int je_pdf_colorpop(lua_State *L) {
 
 /* PDF "specials" */
 
-int je_pdf_destination(lua_State *L) {
+static int je_pdf_destination(lua_State *L) {
   pdf_obj* array = texpdf_new_array();
   const char* name = luaL_checkstring(L, 1);
   double x = luaL_checknumber(L, 2);
@@ -327,7 +327,7 @@ int je_pdf_destination(lua_State *L) {
   return 0;
 }
 
-int je_pdf_bookmark(lua_State *L) {
+static int je_pdf_bookmark(lua_State *L) {
   const char* dictionary = luaL_checkstring(L, 1);
   int level = luaL_checknumber(L, 2);
   pdf_obj* dict = texpdf_parse_pdf_dict(&dictionary, dictionary + strlen(dictionary), NULL);
@@ -349,12 +349,12 @@ int je_pdf_bookmark(lua_State *L) {
   return 0;
 }
 
-int je_pdf_begin_annotation(lua_State *L) {
+static int je_pdf_begin_annotation(lua_State *L) {
   // In theory we should track boxes and breaking state and etc.
   return 0;
 }
 
-int je_pdf_end_annotation(lua_State *L) {
+static int je_pdf_end_annotation(lua_State *L) {
   const char* dictionary = luaL_checkstring(L, 1);
   pdf_rect rect;
   pdf_obj* dict;
@@ -375,7 +375,7 @@ int je_pdf_end_annotation(lua_State *L) {
   return 0;
 }
 
-int je_pdf_metadata(lua_State *L) {
+static int je_pdf_metadata(lua_State *L) {
   const char* key = luaL_checkstring(L, 1);
   const char* value = luaL_checkstring(L, 2);
   int len = lua_rawlen(L, 2);
@@ -399,7 +399,7 @@ static void draw_xobject(int xobj_id, double ref_x, double ref_y, double w, doub
   texpdf_dev_put_image(xobj_id, &ti, ref_x, ref_y, NULL);
 }
 
-int je_pdf_drawimage(lua_State *L) {
+static int je_pdf_drawimage(lua_State *L) {
   const char* filename = luaL_checkstring(L, 1);
   double x = luaL_checknumber(L, 2);
   double y = luaL_checknumber(L, 3);
@@ -444,15 +444,15 @@ static int drawfrommemory(lua_State *L, int is_png) {
   return 0;
 }
 
-int je_pdf_drawpdffrommemory(lua_State *L) {
+static int je_pdf_drawpdffrommemory(lua_State *L) {
   return drawfrommemory(L, 0);
 }
 
-int je_pdf_drawpngfrommemory(lua_State *L) {
+static int je_pdf_drawpngfrommemory(lua_State *L) {
   return drawfrommemory(L, 1);
 }
 
-int je_pdf_drawrefimage(lua_State *L) {
+static int je_pdf_drawrefimage(lua_State *L) {
   const char *ident = luaL_checkstring(L, 1);
   double x = luaL_checknumber(L, 2);
   double y = luaL_checknumber(L, 3);
@@ -468,7 +468,7 @@ int je_pdf_drawrefimage(lua_State *L) {
   return 0;
 }
 
-int je_pdf_transform(lua_State *L) {
+static int je_pdf_transform(lua_State *L) {
   pdf_tmatrix matrix;
   double a = luaL_checknumber(L, 1);
   double b = luaL_checknumber(L, 2);
@@ -483,21 +483,21 @@ int je_pdf_transform(lua_State *L) {
   return 0;
 }
 
-int je_pdf_gsave(lua_State *L)    {
+static int je_pdf_gsave(lua_State *L)    {
   ASSERT_PDF_OPENED(p);
   texpdf_graphics_mode();
   texpdf_dev_gsave();
   return 0;
 }
 
-int je_pdf_grestore(lua_State *L) {
+static int je_pdf_grestore(lua_State *L) {
   ASSERT_PDF_OPENED(p);
   texpdf_graphics_mode();
   texpdf_dev_grestore();
   return 0;
 }
 
-int je_pdf_add_content(lua_State *L) {
+static int je_pdf_add_content(lua_State *L) {
   const char* input = luaL_checkstring(L, 1);
   int input_l = lua_rawlen(L, 1);
   ASSERT_PDF_OPENED(p);
@@ -508,7 +508,7 @@ int je_pdf_add_content(lua_State *L) {
   return 0;
 }
 
-int je_pdf_parse(lua_State *L) {
+static int je_pdf_parse(lua_State *L) {
   const char* input = luaL_checkstring(L, 1);
   int input_l = lua_rawlen(L, 1);
   pdf_obj* o = texpdf_parse_pdf_object(&input, input+input_l, NULL);
@@ -520,7 +520,7 @@ int je_pdf_parse(lua_State *L) {
   }
 }
 
-int je_pdf_add_dict(lua_State *L) {
+static int je_pdf_add_dict(lua_State *L) {
   pdf_obj* dict  = lua_touserdata(L, 1);
   pdf_obj* key   = lua_touserdata(L, 2);
   pdf_obj* value = lua_touserdata(L, 3);
@@ -528,20 +528,20 @@ int je_pdf_add_dict(lua_State *L) {
   return 0;
 }
 
-int je_pdf_reference(lua_State *L) {
+static int je_pdf_reference(lua_State *L) {
   pdf_obj* o1 = lua_touserdata(L, 1);
   pdf_obj* o2 = texpdf_ref_obj(o1);
   lua_pushlightuserdata(L, o2);
   return 1;
 }
 
-int je_pdf_release(lua_State *L) {
+static int je_pdf_release(lua_State *L) {
   pdf_obj* o1 = lua_touserdata(L, 1);
   texpdf_release_obj(o1);
   return 0;
 }
 
-int je_pdf_get_dictionary(lua_State *L) {
+static int je_pdf_get_dictionary(lua_State *L) {
   const char* dict = luaL_checkstring(L, 1);
   pdf_obj *o = texpdf_doc_get_dictionary(dict);
   if (o) {
@@ -552,7 +552,7 @@ int je_pdf_get_dictionary(lua_State *L) {
   }
 }
 
-int je_pdf_lookup_dictionary(lua_State *L) {
+static int je_pdf_lookup_dictionary(lua_State *L) {
   pdf_obj* dict = lua_touserdata(L, 1);
   const char* key = luaL_checkstring(L, 2);
   pdf_obj *o = texpdf_lookup_dict(dict, key);
@@ -564,7 +564,7 @@ int je_pdf_lookup_dictionary(lua_State *L) {
   }
 }
 
-int je_pdf_push_array(lua_State *L) {
+static int je_pdf_push_array(lua_State *L) {
   pdf_obj* array = lua_touserdata(L, 1);
   if (!IS_PDFOBJ_ARRAYTYPE(array)) {
     return luaL_error(L, "push_array called on non-array");
@@ -574,7 +574,7 @@ int je_pdf_push_array(lua_State *L) {
   return 0;
 }
 
-int je_pdf_get_array(lua_State *L) {
+static int je_pdf_get_array(lua_State *L) {
   pdf_obj* array = lua_touserdata(L, 1);
   if (!IS_PDFOBJ_ARRAYTYPE(array)) {
     return luaL_error(L, "push_array called on non-array");
@@ -589,7 +589,7 @@ int je_pdf_get_array(lua_State *L) {
   }
 }
 
-int je_pdf_array_length(lua_State *L) {
+static int je_pdf_array_length(lua_State *L) {
   pdf_obj* array = lua_touserdata(L, 1);
   if (!IS_PDFOBJ_ARRAYTYPE(array)) {
     return luaL_error(L, "push_array called on non-array");
@@ -598,14 +598,14 @@ int je_pdf_array_length(lua_State *L) {
   return 1;
 }
 
-int je_pdf_new_string(lua_State *L) {
+static int je_pdf_new_string(lua_State *L) {
   const char* s = luaL_checkstring(L, 1);
   int l = lua_rawlen(L, 1);
   lua_pushlightuserdata(L, texpdf_new_string(s, l));
   return 1;
 }
 
-int je_pdf_version(lua_State *L) {
+static int je_pdf_version(lua_State *L) {
   lua_pushstring(L, texpdf_library_version());
   return 1;
 }
@@ -615,7 +615,7 @@ int je_pdf_version(lua_State *L) {
  *
  * Note that it creates the resource dictionary if it doesn't exist.
  */
-int je_pdf_add_page_resource(lua_State *L) {
+static int je_pdf_add_page_resource(lua_State *L) {
   const char* category = luaL_checkstring(L, 1);
   const char* resource_name = luaL_checkstring(L, 2);
   pdf_obj* resource_ref = lua_touserdata(L, 3);
@@ -629,7 +629,7 @@ int je_pdf_add_page_resource(lua_State *L) {
   return 0;
 }
 
-int je_pdf_get_page_resources(lua_State *L) {
+static int je_pdf_get_page_resources(lua_State *L) {
   ASSERT_PDF_OPENED(p);
   pdf_obj *resources = texpdf_doc_current_page_resources();
   if (!resources) {
@@ -645,7 +645,7 @@ int je_pdf_get_page_resources(lua_State *L) {
  * It takes one argument, a reference to an annotation dictionary (as a lightuserdata).
  * It creates the annotation array if it doesn't exist, and adds the annotation to it.
  */
-int je_pdf_add_page_annotation(lua_State *L) {
+static int je_pdf_add_page_annotation(lua_State *L) {
   pdf_obj *annot_ref = lua_touserdata(L, 1);
   if (!IS_PDFOBJ_INDIRECTTYPE(annot_ref)) {
     return luaL_error(L, "Annotation reference must be an indirect object");

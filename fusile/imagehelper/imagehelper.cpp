@@ -120,7 +120,7 @@ struct custom_jpeg_error_manager {
     jmp_buf setjmp_buffer;
 };
 
-void custom_jpeg_error (j_common_ptr cinfo)
+static void custom_jpeg_error (j_common_ptr cinfo)
 {
     // Silence error messages from libjpeg
     // and return control to the caller for setjmp to handle.
