@@ -1,7 +1,7 @@
 --- SILE language class.
 -- @interfaces languages
 
-local bcp47 = require("core.utilities.bcp47")
+local bcp47 = require("core.bcp47")
 local setenv = require("rusile").setenv
 
 SILE.scratch.loaded_languages = {}
@@ -116,6 +116,60 @@ SILE.languageSupport = {
    end,
 }
 
+local system_locale = pl.utils.memoize(function (lang)
+   -- System locales are not canonical BCP47 tags.
+   -- This differs, moreover, between different operating systems.
+   -- Here we attempt to map the BCP47 language tag to a suitable system locale, following
+   -- the Open Group Base Specifications (Issue 8 - IEEE Std 1003.1-2024):
+   -- See chap. 7 "Locale" and chapt. 8 "Environment Variables".
+   -- The general form of a POSIX locale is: [language[_territory][.codeset][@modifier]]
+   local parsed = bcp47.parse(lang)
+   if not parsed.language then
+      return "C" -- Do not attempt to determine a locale for "und" etc.
+   end
+   local locales = {}
+   local scriptToModifier = {
+      Latn = "@latin",
+      Cyrl = "@cyrillic",
+      Arab = "@arabic"
+   }
+   if parsed.region then
+      if parsed.script then
+         local modifier = scriptToModifier[parsed.script]
+         if modifier then
+            table.insert(locales, parsed.language .. "_" .. parsed.region .. ".UTF-8" .. modifier)
+            table.insert(locales, parsed.language .. "_" .. parsed.region .. modifier)
+         end
+      end
+      table.insert(locales, parsed.language .. "_" .. parsed.region .. ".UTF-8")
+      table.insert(locales, parsed.language .. "_" .. parsed.region)
+   end
+   if parsed.script then
+      local modifier = scriptToModifier[parsed.script]
+      if modifier then
+         table.insert(locales, parsed.language .. ".UTF-8" .. modifier)
+         table.insert(locales, parsed.language .. modifier)
+      end
+   end
+   table.insert(locales, parsed.language .. ".UTF-8")
+   table.insert(locales, parsed.language)
+
+   local applicable = "C"
+   for _, locale in ipairs(locales) do
+      SU.debug("bcp47", "Trying system locale", locale)
+      if os.setlocale(locale) then
+         applicable = locale
+         break
+      end
+   end
+   if applicable == "C" then
+      SU.debug("bcp47", "No applicable system locale found for", lang)
+   else
+      SU.debug("bcp47", "Determined applicable system locale for", lang, "as", applicable)
+   end
+   return applicable
+end)
+
 SILE.settings:declare({
    parameter = "document.language",
    type = "string",
@@ -128,9 +182,9 @@ SILE.settings:declare({
       end
       SILE.languageSupport.loadLanguage(canonical)
       fluent:set_locale(canonical)
-      -- FIXME. POSIX-like locales are not canonical BCP47 tags.
-      os.setlocale(canonical)
-      setenv("LANG", canonical)
+      local sysloc = system_locale(canonical)
+      os.setlocale(sysloc)
+      setenv("LANG", sysloc)
    end,
    help = "Locale for localized language support",
 })

@@ -1,7 +1,7 @@
 local hb = require("justenoughharfbuzz")
 local icu = require("justenoughicu")
 local bitshim = require("bitshim")
-local bcp47 = require("core.utilities.bcp47")
+local bcp47 = require("core.bcp47")
 
 local base = require("shapers.base")
 
@@ -55,14 +55,13 @@ function shaper:shapeToken (text, options)
    end
    usedfonts[face] = true
    local bcp = bcp47.parse(options.language)
-   print("FIXME: language parsed as", bcp.canonical, "script:", bcp.script)
    items = {
       hb._shape(
          text,
          face,
-         options.script or bcp.script or "",
+         options.script or bcp.script or "", -- Requested script of default from CLDR
          options.direction,
-         bcp.canonical,
+         bcp.canonical, -- BCP47 canonical language tag
          face.pointsize,
          options.features,
          SILE.settings:get("harfbuzz.subshapers") or ""

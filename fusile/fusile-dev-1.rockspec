@@ -16,6 +16,6 @@ build = {
   type = "builtin",
   modules = {
     ["sile.packages.svgx.init"] = "fusile/packages/svgx/init.lua",
-    ["sile.core.utilities.bcp47"] = "fusile/core/utilities/bcp47.lua",
+    ["sile.core.bcp47"] = "fusile/core/bcp47.lua",
   },
 }

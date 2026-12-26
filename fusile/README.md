@@ -20,5 +20,5 @@ The name is obviously a play on SILE.
 
  - BCP 47 language tag parsing
    - Core functionality provided by the **bcp47icu** Lua-C module (licensed under GPL-3.0-only).
-   - Exposed through the **sile.core.utilities.bcp47** module.
+   - Exposed through the **sile.core.bcp47** module.
    - Parsing of BCP 47 language tags and extraction of language, script, region, and variant subtags.

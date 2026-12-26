@@ -1,6 +1,6 @@
 --- font
 -- @module SILE.font
-local bcp47 = require("core.utilities.bcp47")
+local bcp47 = require("core.bcp47")
 
 local bits = require("core.parserbits")
 local lpeg = require("lpeg")
